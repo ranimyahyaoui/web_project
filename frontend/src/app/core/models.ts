@@ -33,10 +33,33 @@ export interface Registration {
   id: number;
   code: string;
   status: RegistrationStatus;
+  /** Numéro de place (1 à capacity) ; null en liste d'attente. */
+  seat: number | null;
 }
 
 export interface ActivityDetail extends Activity {
+  /** Numéros des places déjà réservées. */
+  takenSeats: number[];
   myRegistration: Registration | null;
+}
+
+/** Champs envoyés par le bureau pour créer ou modifier une activité. */
+export interface ActivityInput {
+  type: ActivityType;
+  title: string;
+  summary: string;
+  description: string;
+  date: string;
+  startTime: string; // "14h00"
+  endTime: string;
+  location: string;
+  capacity: number;
+  pole: string;
+  level: string;
+  duration: string;
+  bring: string;
+  outcomes: string[];
+  sessions: string[];
 }
 
 export interface User {
@@ -123,7 +146,10 @@ export interface AdminOverview {
   };
   students: Student[];
   requests: AdhesionRequest[];
-  activities: Pick<Activity, 'id' | 'slug' | 'title' | 'type' | 'taken' | 'capacity'>[];
+  activities: Pick<
+    Activity,
+    'id' | 'slug' | 'title' | 'type' | 'date' | 'startTime' | 'taken' | 'capacity'
+  >[];
 }
 
 export interface ActivityFilters {

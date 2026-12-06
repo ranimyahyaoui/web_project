@@ -163,6 +163,80 @@
         </section>
       </div>
 
+      <section id="activites" class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Activités et calendrier</h2>
+            <p class="mt-1 text-sm text-muted">
+              Ajoutez des workshops, formations et événements, ou modifiez leurs dates. Tout
+              apparaît aussitôt dans le
+              <a routerLink="/calendrier" class="font-semibold text-green-ink hover:underline"
+                >calendrier</a
+              >.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            (click)="newActivity()"
+            [disabled]="activityForm() !== null"
+          >
+            <app-icon name="plus" />Nouvelle activité
+          </button>
+        </div>
+
+        @if (activityForm() !== null) {
+          <div class="mt-5 rounded-m border border-line p-4 md:p-5">
+            @if (editedActivity(); as activity) {
+              <app-activity-form
+                [activity]="activity"
+                (saved)="activitySaved()"
+                (closed)="activityForm.set(null)"
+              />
+            } @else {
+              <app-activity-form (saved)="activitySaved()" (closed)="activityForm.set(null)" />
+            }
+          </div>
+        }
+
+        <ul class="mt-5 divide-y divide-line">
+          @for (activity of data.activities; track activity.id) {
+            <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2">
+                  <app-type-badge [type]="activity.type" />
+                  <span class="font-semibold">{{ activity.title }}</span>
+                </p>
+                <p class="mt-1 text-[13px] text-muted">
+                  {{ shortDate(activity.date) }}, {{ activity.startTime }} ·
+                  {{ activity.taken }} / {{ activity.capacity }} places réservées
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="editActivity(activity)"
+                  [attr.aria-label]="'Modifier ' + activity.title"
+                >
+                  <app-icon name="pencil" [size]="16" />Modifier
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="deleteActivity(activity)"
+                  [attr.aria-label]="'Supprimer ' + activity.title"
+                >
+                  <app-icon name="trash-2" [size]="16" />Supprimer
+                </button>
+              </div>
+            </li>
+          } @empty {
+            <li class="py-6 text-center text-muted">Aucune activité à venir.</li>
+          }
+        </ul>
+      </section>
+
       <section id="reservations" class="card p-5">
         <h2 class="text-2xl font-bold">Réservations des prochaines activités</h2>
         <ul class="mt-4 grid gap-x-10 gap-y-3 md:grid-cols-2">

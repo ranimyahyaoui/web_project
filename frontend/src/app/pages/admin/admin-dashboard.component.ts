@@ -1,12 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { daysUntil, initials, plural, shortTitle } from '../../core/format';
+import { daysUntil, initials, plural, shortDate, shortTitle } from '../../core/format';
 import { createLoader } from '../../core/loader';
-import { ActivityType, AdhesionRequest, ApiError, PaymentStatus, Student } from '../../core/models';
+import {
+  Activity,
+  ActivityType,
+  AdhesionRequest,
+  AdminOverview,
+  ApiError,
+  PaymentStatus,
+  Student,
+} from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { AppShellComponent, ShellLink } from '../../components/app-shell.component';
-import { PaymentBadgeComponent } from '../../components/badges.component';
+import { ActivityFormComponent } from '../../components/activity-form/activity-form.component';
+import { PaymentBadgeComponent, TypeBadgeComponent } from '../../components/badges.component';
 import { IconComponent, IconName } from '../../components/icon.component';
 import { ErrorStateComponent, LoadingComponent } from '../../components/states.component';
 
@@ -20,7 +30,10 @@ const BAR: Record<ActivityType, string> = {
   selector: 'app-admin-dashboard',
   styleUrl: './admin-dashboard.component.css',
   imports: [
+    RouterLink,
     AppShellComponent,
+    ActivityFormComponent,
+    TypeBadgeComponent,
     IconComponent,
     PaymentBadgeComponent,
     LoadingComponent,
@@ -37,6 +50,7 @@ export class AdminDashboardComponent {
     { fragment: 'indicateurs', label: 'Tableau de bord', icon: 'layout-dashboard' },
     { fragment: 'etudiants', label: 'Étudiants et paiements', icon: 'users' },
     { fragment: 'adhesions', label: 'Adhésions', icon: 'user-plus' },
+    { fragment: 'activites', label: 'Activités', icon: 'calendar' },
     { fragment: 'reservations', label: 'Réservations', icon: 'ticket' },
   ];
   protected readonly paymentFilters: { value: PaymentStatus | ''; label: string }[] = [
@@ -49,6 +63,14 @@ export class AdminDashboardComponent {
   protected readonly bar = BAR;
   protected readonly initials = initials;
   protected readonly shortTitle = shortTitle;
+  protected readonly shortDate = shortDate;
+
+  /** Formulaire d'activité : fermé, création ('new') ou modification d'une activité. */
+  protected readonly activityForm = signal<Activity | 'new' | null>(null);
+  protected readonly editedActivity = computed(() => {
+    const form = this.activityForm();
+    return form === 'new' ? null : form;
+  });
 
   protected readonly overview = createLoader(() => this.api.adminOverview());
   protected readonly paymentFilter = signal<PaymentStatus | ''>('');
@@ -118,6 +140,31 @@ export class AdminDashboardComponent {
 
   protected setPayment(student: Student, status: string): void {
     this.run(this.api.setPayment(student.id, status as PaymentStatus));
+  }
+
+  protected newActivity(): void {
+    this.activityForm.set('new');
+  }
+
+  /** Charge l'activité complète avant d'ouvrir le formulaire. */
+  protected editActivity(item: AdminOverview['activities'][number]): void {
+    this.api.activity(item.slug).subscribe({
+      next: (activity) => this.activityForm.set(activity),
+      error: (failure: ApiError) => this.toast.error(failure.message),
+    });
+  }
+
+  protected deleteActivity(item: AdminOverview['activities'][number]): void {
+    const warning = item.taken
+      ? ` Les ${plural(item.taken, 'réservation', 'réservations')} seront annulées.`
+      : '';
+    if (!confirm(`Supprimer « ${item.title} » ?${warning}`)) return;
+    this.run(this.api.deleteActivity(item.id));
+  }
+
+  protected activitySaved(): void {
+    this.activityForm.set(null);
+    this.overview.load();
   }
 
   private run(action: Observable<{ message: string }>): void {

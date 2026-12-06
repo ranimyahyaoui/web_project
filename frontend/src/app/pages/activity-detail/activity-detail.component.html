@@ -27,6 +27,8 @@
           Réservation…
         } @else if (activity.status === 'full') {
           Rejoindre la liste d’attente
+        } @else if (selectedSeat(); as seat) {
+          {{ compact ? 'Réserver n° ' + seat : 'Réserver la place n° ' + seat }}
         } @else {
           {{ compact ? 'Réserver' : 'Réserver ma place' }}
         }
@@ -130,11 +132,25 @@
             <span>sur {{ activity.capacity }}</span>
           </p>
           <app-seat-map
-            [activityId]="activity.id"
-            [taken]="activity.taken"
             [capacity]="activity.capacity"
-            [mine]="activity.myRegistration?.status === 'CONFIRMED'"
+            [takenSeats]="activity.takenSeats"
+            [mySeat]="activity.myRegistration?.seat ?? null"
+            [selected]="selectedSeat()"
+            [selectable]="canPickSeat()"
+            (seatSelect)="pickSeat($event)"
           />
+          @if (canPickSeat()) {
+            <p class="mt-3 text-[13px] text-muted" aria-live="polite">
+              @if (selectedSeat(); as seat) {
+                Place n° {{ seat }} choisie. Cliquez à nouveau dessus pour l’annuler.
+              } @else if (changingSeat()) {
+                Cliquez sur une place libre pour vous y installer.
+              } @else {
+                Cliquez sur une place libre pour la choisir. Sans choix, la première place libre
+                vous est attribuée.
+              }
+            </p>
+          }
 
           <div class="mt-5">
             @if (activity.myRegistration; as mine) {
@@ -142,14 +158,43 @@
                 <app-reservation-badge [status]="mine.status" />
                 <p class="mt-3 text-xs text-muted">Code à présenter à l’entrée</p>
                 <p class="font-display text-2xl font-bold tracking-wide">{{ mine.code }}</p>
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm mt-4"
-                  (click)="cancel(mine.id)"
-                  [disabled]="busy()"
-                >
-                  Annuler ma réservation
-                </button>
+                @if (mine.seat) {
+                  <p class="mt-2 text-[15px] font-semibold">Votre place : n° {{ mine.seat }}</p>
+                }
+                <div class="mt-4 flex flex-wrap gap-2">
+                  @if (changingSeat()) {
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="confirmSeatChange(mine.id)"
+                      [disabled]="busy() || !selectedSeat()"
+                    >
+                      {{ selectedSeat() ? 'Valider la place n° ' + selectedSeat() : 'Choisissez une place' }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="resetSeat()">
+                      Annuler
+                    </button>
+                  } @else {
+                    @if (mine.status === 'CONFIRMED' && !closed()) {
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        (click)="startSeatChange()"
+                        [disabled]="busy()"
+                      >
+                        Changer de place
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      (click)="cancel(mine.id)"
+                      [disabled]="busy()"
+                    >
+                      Annuler ma réservation
+                    </button>
+                  }
+                </div>
               </div>
             } @else {
               <ng-container *ngTemplateOutlet="reserveButton; context: { compact: false }" />

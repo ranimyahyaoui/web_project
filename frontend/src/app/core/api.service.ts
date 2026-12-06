@@ -1,10 +1,11 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   Activity,
   ActivityDetail,
   ActivityFilters,
+  ActivityInput,
   AdhesionForm,
   AdminOverview,
   BoardMember,
@@ -36,12 +37,14 @@ export class ApiService {
     return this.http.get<Stats>(`${this.base}/stats`);
   }
 
-  activities(filters: ActivityFilters = {}): Observable<Activity[]> {
+  /** `fresh` ignore le cache du navigateur (30 s) : utile au bureau juste après une modification. */
+  activities(filters: ActivityFilters = {}, fresh = false): Observable<Activity[]> {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(filters)) {
       if (value) params = params.set(key, value);
     }
-    return this.http.get<Activity[]>(`${this.base}/activities`, { params });
+    const headers = fresh ? new HttpHeaders({ 'Cache-Control': 'no-cache' }) : undefined;
+    return this.http.get<Activity[]>(`${this.base}/activities`, { params, headers });
   }
 
   activity(slug: string): Observable<ActivityDetail> {
@@ -77,11 +80,18 @@ export class ApiService {
   }
 
   // Membre
-  reserve(slug: string): Observable<Message & { registration: Registration }> {
+  /** Sans place choisie, le serveur attribue la première place libre. */
+  reserve(slug: string, seat?: number | null): Observable<Message & { registration: Registration }> {
     return this.http.post<Message & { registration: Registration }>(
       `${this.base}/activities/${slug}/reservations`,
-      {},
+      seat ? { seat } : {},
     );
+  }
+
+  changeSeat(registrationId: number, seat: number): Observable<Message> {
+    return this.http.patch<Message>(`${this.base}/me/reservations/${registrationId}/seat`, {
+      seat,
+    });
   }
 
   cancelReservation(id: number): Observable<Message> {
@@ -103,5 +113,26 @@ export class ApiService {
 
   setPayment(userId: number, status: PaymentStatus): Observable<Message> {
     return this.http.patch<Message>(`${this.base}/admin/payments/${userId}`, { status });
+  }
+
+  createActivity(activity: ActivityInput): Observable<Message & { activity: Activity }> {
+    return this.http.post<Message & { activity: Activity }>(
+      `${this.base}/admin/activities`,
+      activity,
+    );
+  }
+
+  updateActivity(
+    id: number,
+    activity: ActivityInput,
+  ): Observable<Message & { activity: Activity }> {
+    return this.http.put<Message & { activity: Activity }>(
+      `${this.base}/admin/activities/${id}`,
+      activity,
+    );
+  }
+
+  deleteActivity(id: number): Observable<Message> {
+    return this.http.delete<Message>(`${this.base}/admin/activities/${id}`);
   }
 }

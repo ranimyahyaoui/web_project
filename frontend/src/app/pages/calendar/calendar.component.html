@@ -10,6 +10,24 @@
   } @else if (activities.error(); as error) {
     <app-error-state [error]="error" (retry)="activities.load()" />
   } @else {
+    @if (editing() !== null) {
+      <section #formPanel class="card mt-8 scroll-mt-24 p-5 md:p-6" aria-label="Activité">
+        @if (editedActivity(); as activity) {
+          <app-activity-form
+            [activity]="activity"
+            (saved)="saved($event)"
+            (closed)="editing.set(null)"
+          />
+        } @else {
+          <app-activity-form
+            [date]="day()"
+            [type]="'evenement'"
+            (saved)="saved($event)"
+            (closed)="editing.set(null)"
+          />
+        }
+      </section>
+    }
     <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <app-month-calendar
         [month]="month()"
@@ -27,12 +45,31 @@
         </ul>
 
         <section aria-live="polite">
-          <h2 class="mb-3 font-sans text-sm font-semibold tracking-normal text-muted">
-            {{ longDate(day()) }}
-          </h2>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="font-sans text-sm font-semibold tracking-normal text-muted">
+              {{ longDate(day()) }}
+            </h2>
+            @if (auth.isAdmin()) {
+              <button type="button" class="btn btn-primary btn-sm" (click)="openForm('new')">
+                <app-icon name="plus" [size]="16" />Ajouter ce jour
+              </button>
+            }
+          </div>
           <div class="grid gap-4">
             @for (occurrence of ofDay(); track occurrence.activity.id) {
-              <app-activity-card [activity]="occurrence.activity" />
+              <div class="grid gap-2">
+                <app-activity-card [activity]="occurrence.activity" />
+                @if (auth.isAdmin()) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm justify-self-start"
+                    (click)="openForm(occurrence.activity)"
+                    [attr.aria-label]="'Modifier ' + occurrence.activity.title"
+                  >
+                    <app-icon name="pencil" [size]="16" />Modifier
+                  </button>
+                }
+              </div>
             } @empty {
               <p class="rounded-l border border-dashed border-line-2 p-5 text-center text-muted">
                 Aucune activité ce jour-là.

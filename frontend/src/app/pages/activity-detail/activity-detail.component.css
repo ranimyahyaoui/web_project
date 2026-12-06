@@ -376,3 +376,14 @@
     padding-bottom: 0;
   }
 }
+.btn-ghost {
+  border-color: var(--line-2);
+  background-color: transparent;
+  color: var(--ink);
+}
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+.mt-2 {
+  margin-top: 0.5rem;
+}

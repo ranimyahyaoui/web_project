@@ -1,0 +1,189 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid gap-4 md:grid-cols-2">
+  <div class="flex items-center justify-between gap-3 md:col-span-2">
+    <h3 class="text-xl font-bold">
+      {{ editing() ? 'Modifier l’activité' : 'Nouvelle activité' }}
+    </h3>
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm"
+      (click)="closed.emit()"
+      aria-label="Fermer le formulaire"
+    >
+      <app-icon name="x" />
+    </button>
+  </div>
+
+  <div>
+    <label for="activity-type" class="field-label">Type</label>
+    <select id="activity-type" class="field-input" formControlName="type">
+      @for (option of types; track option[0]) {
+        <option [value]="option[0]">{{ option[1] }}</option>
+      }
+    </select>
+    <app-field-error [message]="errors.of('type')" />
+  </div>
+  <div>
+    <label for="activity-pole" class="field-label">Pôle</label>
+    <select id="activity-pole" class="field-input" formControlName="pole">
+      @for (pole of poles; track pole) {
+        <option [value]="pole">{{ pole }}</option>
+      }
+    </select>
+    <app-field-error [message]="errors.of('pole')" />
+  </div>
+
+  <div class="md:col-span-2">
+    <label for="activity-title" class="field-label">Titre</label>
+    <input
+      id="activity-title"
+      class="field-input"
+      formControlName="title"
+      placeholder="Git & GitHub : collaborer sans conflits"
+      [attr.aria-invalid]="errors.of('title') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('title')" />
+  </div>
+  <div class="md:col-span-2">
+    <label for="activity-summary" class="field-label">Résumé (une phrase)</label>
+    <input
+      id="activity-summary"
+      class="field-input"
+      formControlName="summary"
+      [attr.aria-invalid]="errors.of('summary') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('summary')" />
+  </div>
+  <div class="md:col-span-2">
+    <label for="activity-description" class="field-label">Description</label>
+    <textarea
+      id="activity-description"
+      rows="4"
+      class="field-input"
+      formControlName="description"
+      [attr.aria-invalid]="errors.of('description') ? 'true' : null"
+    ></textarea>
+    <app-field-error [message]="errors.of('description')" />
+  </div>
+
+  @if (!isFormation()) {
+    <div>
+      <label for="activity-date" class="field-label">Date</label>
+      <input
+        id="activity-date"
+        type="date"
+        class="field-input"
+        formControlName="date"
+        [attr.aria-invalid]="errors.of('date') ? 'true' : null"
+      />
+      <app-field-error [message]="errors.of('date')" />
+    </div>
+  }
+  <div>
+    <label for="activity-location" class="field-label">Lieu</label>
+    <input
+      id="activity-location"
+      class="field-input"
+      formControlName="location"
+      placeholder="Salle B12, bâtiment B"
+      [attr.aria-invalid]="errors.of('location') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('location')" />
+  </div>
+  <div>
+    <label for="activity-start" class="field-label">Début</label>
+    <input
+      id="activity-start"
+      type="time"
+      class="field-input"
+      formControlName="startTime"
+      [attr.aria-invalid]="errors.of('startTime') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('startTime')" />
+  </div>
+  <div>
+    <label for="activity-end" class="field-label">Fin</label>
+    <input
+      id="activity-end"
+      type="time"
+      class="field-input"
+      formControlName="endTime"
+      [attr.aria-invalid]="errors.of('endTime') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('endTime')" />
+  </div>
+  <div>
+    <label for="activity-capacity" class="field-label">Nombre de places</label>
+    <input
+      id="activity-capacity"
+      type="number"
+      min="1"
+      max="500"
+      class="field-input"
+      formControlName="capacity"
+      [attr.aria-invalid]="errors.of('capacity') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('capacity')" />
+  </div>
+  <div>
+    <label for="activity-level" class="field-label">Niveau</label>
+    <input id="activity-level" class="field-input" formControlName="level" />
+    <app-field-error [message]="errors.of('level')" />
+  </div>
+  <div>
+    <label for="activity-duration" class="field-label">Durée (facultatif)</label>
+    <input
+      id="activity-duration"
+      class="field-input"
+      formControlName="duration"
+      placeholder="3 heures"
+    />
+  </div>
+  <div>
+    <label for="activity-bring" class="field-label">À apporter (facultatif)</label>
+    <input
+      id="activity-bring"
+      class="field-input"
+      formControlName="bring"
+      placeholder="Ordinateur portable"
+    />
+  </div>
+
+  @if (isFormation()) {
+    <div class="md:col-span-2">
+      <label for="activity-sessions" class="field-label">Dates des séances (une par ligne)</label>
+      <textarea
+        id="activity-sessions"
+        rows="3"
+        class="field-input"
+        formControlName="sessions"
+        placeholder="2027-02-03&#10;2027-02-10&#10;2027-02-17"
+        [attr.aria-invalid]="errors.of('sessions') || errors.of('date') ? 'true' : null"
+      ></textarea>
+      <p class="mt-1 text-[13px] text-muted">
+        Format AAAA-MM-JJ. La date de la formation est celle de la première séance.
+      </p>
+      <app-field-error [message]="errors.of('sessions') || errors.of('date')" />
+    </div>
+  }
+
+  <div class="md:col-span-2">
+    <label for="activity-outcomes" class="field-label"
+      >Ce que les participants sauront faire (un point par ligne)</label
+    >
+    <textarea
+      id="activity-outcomes"
+      rows="3"
+      class="field-input"
+      formControlName="outcomes"
+    ></textarea>
+    <app-field-error [message]="errors.of('outcomes')" />
+  </div>
+
+  <div class="flex flex-wrap gap-2 md:col-span-2">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      <app-icon name="check" />
+      {{ saving() ? 'Enregistrement…' : editing() ? 'Enregistrer les modifications' : 'Ajouter au calendrier' }}
+    </button>
+    <button type="button" class="btn btn-ghost" (click)="closed.emit()">Annuler</button>
+  </div>
+</form>

@@ -282,6 +282,18 @@ function getActivities(base) {
   ];
 }
 
+// Places occupées réparties dans la salle, toujours de la même façon pour une activité.
+function scatteredSeats(capacity, seed) {
+  const seats = Array.from({ length: capacity }, (_, index) => index + 1);
+  let state = seed * 9301 + 49297;
+  for (let i = seats.length - 1; i > 0; i -= 1) {
+    state = (state * 9301 + 49297) % 233280;
+    const j = Math.floor((state / 233280) * (i + 1));
+    [seats[i], seats[j]] = [seats[j], seats[i]];
+  }
+  return seats;
+}
+
 const reservationCode = (type, number) =>
   `SC2-${{ workshop: 'WS', formation: 'FO', evenement: 'EV' }[type]}-${String(1000 + number)}`;
 
@@ -428,15 +440,17 @@ export async function seed(client = prisma) {
         hasYasmine ? activity.taken - 1 : activity.taken,
       );
       if (hasYasmine) participants.push(yasmine);
-      for (const member of participants) {
+      const seats = scatteredSeats(activity.capacity, persisted.id);
+      participants.forEach((member, index) => {
         codeCounter += 1;
         registrations.push({
           userId: member.id,
           activityId: persisted.id,
           code: reservationCode(persisted.type, codeCounter),
           status: 'CONFIRMED',
+          seat: seats[index],
         });
-      }
+      });
     }
     await tx.registration.createMany({ data: registrations });
 

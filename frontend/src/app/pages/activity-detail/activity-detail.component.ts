@@ -78,18 +78,52 @@ export class ActivityDetailComponent {
   });
   protected readonly returnUrl = computed(() => `/activites/${this.slug()}`);
 
+  /** Place cliquée sur le plan, pas encore réservée. */
+  protected readonly selectedSeat = signal<number | null>(null);
+  /** Le membre est en train de changer de place. */
+  protected readonly changingSeat = signal(false);
+  /** Le plan est cliquable : avant de réserver, ou pendant un changement de place. */
+  protected readonly canPickSeat = computed(() => {
+    const activity = this.detail.data();
+    if (!activity || !this.auth.user() || this.closed()) return false;
+    if (activity.myRegistration) return this.changingSeat();
+    return activity.status === 'open';
+  });
+
   constructor() {
     // Rechargement quand l'activité change, et après connexion ou déconnexion
     // (la réponse contient alors la réservation du membre).
     effect(() => {
       this.slug();
       this.auth.user();
-      untracked(() => this.detail.load());
+      untracked(() => {
+        this.resetSeat();
+        this.detail.load();
+      });
     });
   }
 
+  protected pickSeat(seat: number): void {
+    this.selectedSeat.update((current) => (current === seat ? null : seat));
+  }
+
+  protected startSeatChange(): void {
+    this.selectedSeat.set(null);
+    this.changingSeat.set(true);
+  }
+
+  protected resetSeat(): void {
+    this.selectedSeat.set(null);
+    this.changingSeat.set(false);
+  }
+
   protected reserve(): void {
-    this.run(this.api.reserve(this.slug()));
+    this.run(this.api.reserve(this.slug(), this.selectedSeat()));
+  }
+
+  protected confirmSeatChange(registrationId: number): void {
+    const seat = this.selectedSeat();
+    if (seat) this.run(this.api.changeSeat(registrationId, seat));
   }
 
   protected cancel(registrationId: number): void {
@@ -102,11 +136,17 @@ export class ActivityDetailComponent {
       next: ({ message }) => {
         this.toast.success(message);
         this.busy.set(false);
+        this.resetSeat();
         this.detail.load();
       },
       error: (failure: ApiError) => {
         this.toast.error(failure.message);
         this.busy.set(false);
+        // Place prise entre-temps : le plan est rechargé pour en choisir une autre.
+        if (failure.status === 409) {
+          this.selectedSeat.set(null);
+          this.detail.load();
+        }
       },
     });
   }

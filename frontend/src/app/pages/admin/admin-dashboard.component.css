@@ -410,3 +410,28 @@
     align-items: flex-start;
   }
 }
+.mt-5 {
+  margin-top: 1.25rem;
+}
+.p-4 {
+  padding: 1rem;
+}
+.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.py-6 {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+.text-green-ink {
+  color: var(--green-ink);
+}
+.hover\:underline:hover {
+  text-decoration-line: underline;
+}
+@media (min-width: 641px) {
+  .md\:p-5 {
+    padding: 1.25rem;
+  }
+}

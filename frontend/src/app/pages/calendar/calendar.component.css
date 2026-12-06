@@ -1,3 +1,22 @@
+.btn {
+  display: inline-flex;
+  height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 12px;
+  border-width: 1.5px;
+  border-color: transparent;
+  padding-left: 18px;
+  padding-right: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.15s;
+}
 .wrap {
   margin-left: auto;
   margin-right: auto;
@@ -187,5 +206,42 @@
 @media (min-width: 1101px) {
   .lg\:items-start {
     align-items: flex-start;
+  }
+}
+.btn-primary {
+  background: var(--green);
+  color: #0c1a36;
+}
+.btn-primary:hover {
+  background: #18a571;
+}
+.btn-ghost {
+  border-color: var(--line-2);
+  background-color: transparent;
+  color: var(--ink);
+}
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+.btn-sm {
+  height: 2.25rem;
+  border-radius: 10px;
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.justify-self-start {
+  justify-self: start;
+}
+.scroll-mt-24 {
+  scroll-margin-top: 6rem;
+}
+.justify-between {
+  justify-content: space-between;
+}
+@media (min-width: 641px) {
+  .md\:p-6 {
+    padding: 1.5rem;
   }
 }

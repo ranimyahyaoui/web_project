@@ -82,6 +82,9 @@
             <div class="p-6">
               <p class="text-xs text-muted">Code à présenter à l’entrée</p>
               <p class="font-display text-xl font-bold tracking-wide">{{ next.code }}</p>
+              @if (next.seat) {
+                <p class="text-sm text-muted">Place n° {{ next.seat }}</p>
+              }
             </div>
           </section>
         } @else {
@@ -104,7 +107,8 @@
                 >
                 <p class="mt-0.5 text-sm text-muted">
                   {{ shortDate(reservation.activity.date) }}, {{ reservation.activity.startTime }} ·
-                  {{ reservation.activity.location }} · code {{ reservation.code }}
+                  {{ reservation.activity.location }} · code {{ reservation.code
+                  }}{{ reservation.seat ? ' · place n° ' + reservation.seat : '' }}
                 </p>
               </div>
               <div class="flex items-center gap-2">

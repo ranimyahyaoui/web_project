@@ -66,11 +66,14 @@ model Registration {
   activityId Int
   code       String   @unique
   status     String   @default("CONFIRMED")
+  /// Numéro de la place choisie (1 à capacity). Vide pour la liste d'attente.
+  seat       Int?
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
   @@unique([userId, activityId])
+  @@unique([activityId, seat])
   @@index([activityId, status])
 }
 

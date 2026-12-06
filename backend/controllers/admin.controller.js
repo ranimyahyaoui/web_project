@@ -1,4 +1,4 @@
-import { listActivities } from '../lib/activities.js';
+import { findActivity, listActivities } from '../lib/activities.js';
 import { prisma } from '../lib/prisma.js';
 
 const ACADEMIC_YEAR = '2026-2027';
@@ -83,11 +83,13 @@ export const overview = async (_req, res, next) => {
       students: normalizedStudents,
       requests,
       activities: upcoming.map(
-        ({ id, slug, title, type, taken, capacity }) => ({
+        ({ id, slug, title, type, date, startTime, taken, capacity }) => ({
           id,
           slug,
           title,
           type,
+          date,
+          startTime,
           taken,
           capacity,
         }),
@@ -180,6 +182,166 @@ export const setPayment = async (req, res, next) => {
       update: { status: req.body.status },
     });
     return res.json({ message: 'Statut de cotisation mis à jour.' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Activités : création et modification par le bureau (workshops, formations,
+// événements du calendrier).
+
+const slugify = (text) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'activite';
+
+/** Slug unique : "git-github", puis "git-github-2", "git-github-3"… */
+async function uniqueSlug(title, ignoreId) {
+  const base = slugify(title);
+  for (let n = 1; ; n += 1) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    const existing = await prisma.activity.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (!existing || existing.id === ignoreId) return slug;
+  }
+}
+
+/** Données du formulaire au format de la base. */
+function toRecord(body) {
+  const sessions = [...new Set(body.sessions)].sort();
+  return {
+    type: body.type,
+    title: body.title,
+    summary: body.summary,
+    description: body.description,
+    // Pour une formation, la date de l'activité est celle de la première séance.
+    date: sessions.length ? sessions[0] : body.date,
+    startTime: body.startTime,
+    endTime: body.endTime,
+    location: body.location,
+    capacity: body.capacity,
+    pole: body.pole,
+    level: body.level,
+    duration: body.duration,
+    bring: body.bring,
+    outcomes: JSON.stringify(body.outcomes),
+    sessions: JSON.stringify(sessions),
+  };
+}
+
+export const createActivity = async (req, res, next) => {
+  try {
+    const data = toRecord(req.body);
+    const created = await prisma.activity.create({
+      data: { ...data, slug: await uniqueSlug(data.title) },
+      select: { slug: true },
+    });
+    const activity = await findActivity(created.slug);
+    return res.status(201).json({
+      activity,
+      message: `« ${activity.title} » a été ajoutée au calendrier.`,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateActivity = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const current = await prisma.activity.findUnique({
+      where: { id },
+      select: { id: true, title: true },
+    });
+    if (!current)
+      return res.status(404).json({ error: 'Activité introuvable.' });
+
+    const data = toRecord(req.body);
+
+    // La salle ne peut pas devenir plus petite que les places déjà réservées.
+    const highest = await prisma.registration.aggregate({
+      where: { activityId: id, status: 'CONFIRMED' },
+      _max: { seat: true },
+      _count: true,
+    });
+    const minimum = Math.max(highest._max.seat ?? 0, highest._count);
+    if (data.capacity < minimum) {
+      return res.status(400).json({
+        error: 'Certains champs sont à corriger.',
+        fields: {
+          capacity: `Des places sont réservées jusqu’au n° ${minimum} : la capacité doit être d’au moins ${minimum}.`,
+        },
+      });
+    }
+
+    const slug =
+      data.title === current.title ? undefined : await uniqueSlug(data.title, id);
+    const updated = await prisma.activity.update({
+      where: { id },
+      data: { ...data, ...(slug ? { slug } : {}) },
+      select: { slug: true },
+    });
+
+    // Des places se sont peut-être libérées : la liste d'attente avance.
+    await promoteWaitlist(id, data.capacity);
+
+    const activity = await findActivity(updated.slug);
+    return res.json({ activity, message: `« ${activity.title} » a été modifiée.` });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/** Confirme les personnes en attente tant qu'il reste des places libres. */
+async function promoteWaitlist(activityId, capacity) {
+  await prisma.$transaction(async (tx) => {
+    const confirmed = await tx.registration.findMany({
+      where: { activityId, status: 'CONFIRMED' },
+      select: { seat: true },
+    });
+    const occupied = new Set(confirmed.map((row) => row.seat));
+    let free = capacity - confirmed.length;
+    if (free <= 0) return;
+
+    const waiting = await tx.registration.findMany({
+      where: { activityId, status: 'WAITLIST' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: free,
+      select: { id: true },
+    });
+    let seat = 1;
+    for (const registration of waiting) {
+      while (occupied.has(seat)) seat += 1;
+      occupied.add(seat);
+      await tx.registration.update({
+        where: { id: registration.id },
+        data: { status: 'CONFIRMED', seat },
+      });
+      free -= 1;
+    }
+  });
+}
+
+export const deleteActivity = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const activity = await prisma.activity.findUnique({
+      where: { id },
+      select: { id: true, title: true },
+    });
+    if (!activity)
+      return res.status(404).json({ error: 'Activité introuvable.' });
+
+    // Les réservations liées sont supprimées avec l'activité (onDelete: Cascade).
+    await prisma.activity.delete({ where: { id } });
+    return res.json({ message: `« ${activity.title} » a été supprimée.` });
   } catch (error) {
     return next(error);
   }

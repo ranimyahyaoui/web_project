@@ -52,6 +52,17 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? 
 /** "React de A à Z (6 séances)" devient "React de A à Z". */
 export const shortTitle = (title: string) => title.split(' (')[0];
 
+/** "14h00" (format de l'API) devient "14:00" (champ <input type="time">). */
+export const toTimeInput = (time: string) => time.replace('h', ':');
+/** "14:00" devient "14h00". */
+export const fromTimeInput = (time: string) => time.replace(':', 'h');
+
+export const TYPE_LABELS: Record<'workshop' | 'formation' | 'evenement', string> = {
+  workshop: 'Workshop',
+  formation: 'Formation',
+  evenement: 'Événement',
+};
+
 export const POLES = ['Développement web', 'Cybersécurité', 'IA & data', 'Électronique & IoT'];
 export const LEVELS = [
   '1re année Tronc commun',

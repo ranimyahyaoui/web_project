@@ -17,6 +17,49 @@ async function newCode(tx, type) {
   }
 }
 
+/** Erreur métier renvoyée telle quelle au client depuis une transaction. */
+class ReservationError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const SEAT_TAKEN = 'Cette place vient d’être prise. Choisissez-en une autre.';
+
+/** Places occupées d'une activité (réservations confirmées). */
+async function occupiedSeats(tx, activityId) {
+  const rows = await tx.registration.findMany({
+    where: { activityId, status: 'CONFIRMED', seat: { not: null } },
+    select: { seat: true },
+  });
+  return new Set(rows.map((row) => row.seat));
+}
+
+/** Première place libre, ou null si la salle est pleine. */
+function firstFreeSeat(capacity, occupied) {
+  for (let seat = 1; seat <= capacity; seat += 1) {
+    if (!occupied.has(seat)) return seat;
+  }
+  return null;
+}
+
+/** Vérifie qu'une place demandée existe et qu'elle est libre. */
+function checkSeat(seat, capacity, occupied) {
+  if (seat > capacity) {
+    throw new ReservationError(400, `Cette salle compte ${capacity} places.`);
+  }
+  if (occupied.has(seat)) throw new ReservationError(409, SEAT_TAKEN);
+}
+
+function isSeatConflict(error) {
+  const target = error?.meta?.target;
+  return (
+    error?.code === 'P2002' &&
+    (Array.isArray(target) ? target.includes('seat') : String(target).includes('seat'))
+  );
+}
+
 export const reserve = async (req, res, next) => {
   try {
     const activity = await findActivity(req.params.slug);
@@ -28,20 +71,36 @@ export const reserve = async (req, res, next) => {
         .json({ error: 'Les inscriptions à cette activité sont closes.' });
     }
 
+    const requestedSeat = req.body.seat ?? null;
+
     // Le calcul des places et la réservation sont faits dans la même transaction.
     const registration = await prisma.$transaction(async (tx) => {
+      const occupied = await occupiedSeats(tx, activity.id);
       const taken = await tx.registration.count({
         where: { activityId: activity.id, status: 'CONFIRMED' },
       });
-      const status = taken < activity.capacity ? 'CONFIRMED' : 'WAITLIST';
+
+      let status = 'WAITLIST';
+      let seat = null;
+      if (taken < activity.capacity) {
+        status = 'CONFIRMED';
+        if (requestedSeat) {
+          checkSeat(requestedSeat, activity.capacity, occupied);
+          seat = requestedSeat;
+        } else {
+          seat = firstFreeSeat(activity.capacity, occupied);
+        }
+      }
+
       return tx.registration.create({
         data: {
           userId: req.user.id,
           activityId: activity.id,
           code: await newCode(tx, activity.type),
           status,
+          seat,
         },
-        select: { id: true, code: true, status: true },
+        select: { id: true, code: true, status: true, seat: true },
       });
     });
 
@@ -49,15 +108,64 @@ export const reserve = async (req, res, next) => {
       registration,
       message:
         registration.status === 'CONFIRMED'
-          ? `Place confirmée. Votre code : ${registration.code}`
+          ? `Place n° ${registration.seat} confirmée. Votre code : ${registration.code}`
           : 'Activité complète : vous êtes sur la liste d’attente.',
     });
   } catch (error) {
+    if (error instanceof ReservationError) {
+      return res.status(error.status).json({ error: error.message });
+    }
+    if (isSeatConflict(error)) return res.status(409).json({ error: SEAT_TAKEN });
     if (error.code === 'P2002') {
       return res
         .status(409)
         .json({ error: 'Vous avez déjà une place pour cette activité.' });
     }
+    return next(error);
+  }
+};
+
+export const changeSeat = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const { seat } = req.body;
+
+    const registration = await prisma.registration.findFirst({
+      where: { id, userId: req.user.id },
+      include: { activity: true },
+    });
+    if (!registration)
+      return res.status(404).json({ error: 'Réservation introuvable.' });
+    if (registration.status !== 'CONFIRMED') {
+      return res.status(409).json({
+        error: 'Vous pourrez choisir une place dès que votre réservation sera confirmée.',
+      });
+    }
+    const activity = await findActivity(registration.activity.slug);
+    if (activity.status === 'past' || activity.status === 'started') {
+      return res
+        .status(409)
+        .json({ error: 'Cette activité a commencé : la place ne peut plus changer.' });
+    }
+    if (registration.seat === seat) {
+      return res.json({ message: `Vous êtes déjà à la place n° ${seat}.` });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      const occupied = await occupiedSeats(tx, registration.activityId);
+      checkSeat(seat, activity.capacity, occupied);
+      await tx.registration.update({
+        where: { id: registration.id },
+        data: { seat },
+      });
+    });
+
+    return res.json({ message: `Nouvelle place : n° ${seat}.` });
+  } catch (error) {
+    if (error instanceof ReservationError) {
+      return res.status(error.status).json({ error: error.message });
+    }
+    if (isSeatConflict(error)) return res.status(409).json({ error: SEAT_TAKEN });
     return next(error);
   }
 };
@@ -83,7 +191,7 @@ export const cancelReservation = async (req, res, next) => {
       if (next) {
         await tx.registration.update({
           where: { id: next.id },
-          data: { status: 'CONFIRMED' },
+          data: { status: 'CONFIRMED', seat: registration.seat },
         });
       }
     });
@@ -125,6 +233,7 @@ export const dashboard = async (req, res, next) => {
       id: row.id,
       code: row.code,
       status: row.status,
+      seat: row.seat,
       activity: toActivity(row.activity),
     }));
     return res.json({ user: publicUser(req.user), payment, reservations });

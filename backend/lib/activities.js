@@ -1,3 +1,5 @@
+import { prisma } from './prisma.js';
+
 function parseJsonList(value) {
   return JSON.parse(value);
 }
