@@ -122,6 +122,9 @@ export interface BoardMember {
   position: string;
   description: string;
   email: string;
+  team: string;
+  /** Chemin de la photo, vide si le membre n'en a pas. */
+  photo: string;
 }
 
 export interface News {

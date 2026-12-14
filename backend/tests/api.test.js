@@ -552,3 +552,20 @@ test('le calendrier peut demander les activités passées', async () => {
   assert.ok(all.some((a) => a.slug === 'intro-osint' && a.status === 'past'));
   assert.equal(all.length, upcoming.length + 3);
 });
+
+test('le bureau compte douze membres, tous administrateurs du site', async () => {
+  const { data: board } = await call('GET', '/board');
+  assert.equal(board.length, 12);
+  assert.deepEqual(
+    [...new Set(board.map((m) => m.team))],
+    ['Direction', 'Technical Team', 'Community Team', 'Communication Team', 'Management Team'],
+  );
+  assert.ok(board.every((m) => /^[a-z]+\.[a-z]+@supcom\.tn$/.test(m.email)));
+  assert.ok(board.every((m) => m.photo.startsWith('/images/bureau/')));
+
+  for (const { email } of board) {
+    const token = await login({ email, password: DEMO.admin.password });
+    assert.ok(token, email);
+    assert.equal((await call('GET', '/admin/overview', { token })).status, 200);
+  }
+});
