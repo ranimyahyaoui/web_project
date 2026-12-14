@@ -44,6 +44,19 @@
 .btn-danger:hover {
   border-color: var(--red);
 }
+/* Carte d'un membre du bureau : il ne paie pas de cotisation. */
+.board-badge {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 0 0.625rem;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: rgba(29, 185, 128, 0.18);
+  color: #4fd9a2;
+}
 .btn-ghost {
   border-color: var(--line-2);
   background-color: transparent;

@@ -32,13 +32,8 @@ const LAST = [
   'Mabrouk',
   'Jlassi',
 ];
-const LEVELS = [
-  '1re année Tronc commun',
-  '2e année Télécom',
-  '2e année Informatique',
-  '3e année Réseaux',
-  '3e année Télécom',
-];
+// SUP'COM n'a qu'une filière (télécommunications) : seule l'année compte.
+const LEVELS = ['1re année', '2e année', '3e année'];
 const POLES = [
   'Web & pentest',
   'Cryptographie',
@@ -612,7 +607,7 @@ export async function seed(client = prisma) {
         passwordHash: bcrypt.hashSync(DEMO.member.password, 10),
         role: 'MEMBER',
         membershipStatus: 'ACTIVE',
-        level: '2e année Télécom',
+        level: '2e année',
         poles: 'Forensics & réseau, Reverse & pwn',
         memberNumber: 'SC2-0457',
         createdAt: addDays(new Date(), -33),
@@ -634,10 +629,6 @@ export async function seed(client = prisma) {
         createdAt: addDays(new Date(), -60),
       })),
     });
-    const admins = await tx.user.findMany({
-      where: { role: 'ADMIN' },
-      select: { id: true },
-    });
 
     await tx.user.createMany({
       data: [
@@ -651,7 +642,7 @@ export async function seed(client = prisma) {
         passwordHash: sharedHash,
         role: 'MEMBER',
         membershipStatus: 'PENDING',
-        level: index === 1 ? '2e année Informatique' : '1re année Tronc commun',
+        level: index === 1 ? '2e année' : '1re année',
         poles: POLES[index],
         motivation:
           'Je souhaite progresser en pratiquant avec d’autres étudiants.',
@@ -670,20 +661,13 @@ export async function seed(client = prisma) {
             ? 'PENDING'
             : 'PAID',
     }));
-    paymentData.push(
-      {
-        userId: yasmine.id,
-        academicYear: ACADEMIC_YEAR,
-        amount: MEMBERSHIP_FEE,
-        status: 'PAID',
-      },
-      ...admins.map((admin) => ({
-        userId: admin.id,
-        academicYear: ACADEMIC_YEAR,
-        amount: MEMBERSHIP_FEE,
-        status: 'PAID',
-      })),
-    );
+    // Les membres du bureau ne paient pas de cotisation : aucune ligne pour eux.
+    paymentData.push({
+      userId: yasmine.id,
+      academicYear: ACADEMIC_YEAR,
+      amount: MEMBERSHIP_FEE,
+      status: 'PAID',
+    });
     await tx.payment.createMany({ data: paymentData });
 
     const activities = getActivities(base);

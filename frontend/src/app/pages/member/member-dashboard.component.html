@@ -25,12 +25,16 @@
             <span class="flex items-center gap-2 font-display text-lg font-extrabold"
               ><app-logo [onNight]="true" [size]="30" [wordmark]="false" />SC2</span
             >
-            @if (data.payment; as payment) {
+            @if (data.user.role === 'ADMIN') {
+              <span class="board-badge">Bureau · sans cotisation</span>
+            } @else if (data.payment; as payment) {
               <app-payment-badge [status]="payment.status" prefix="Cotisation : " />
             }
           </div>
           <div>
-            <p class="text-xs text-[#AFC0D6]">Carte de membre {{ data.payment?.academicYear }}</p>
+            <p class="text-xs text-[#AFC0D6]">
+              {{ data.user.role === 'ADMIN' ? 'Membre du bureau' : 'Carte de membre' }} 2026-2027
+            </p>
             <p class="mt-1 font-display text-2xl font-bold">
               {{ data.user.firstName }} {{ data.user.lastName }}
             </p>

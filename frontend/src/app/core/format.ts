@@ -87,11 +87,6 @@ export const PLACES_BY_TYPE: Record<'workshop' | 'bootcamp' | 'formation' | 'eve
   evenement: ['Bibliothèque', ...AMPHIS],
 };
 
-export const POLES =['Web & pentest', 'Cryptographie', 'Forensics & réseau', 'Reverse & pwn'];
-export const LEVELS = [
-  '1re année Tronc commun',
-  '2e année Télécom',
-  '2e année Informatique',
-  '3e année Télécom',
-  '3e année Réseaux',
-];
+export const POLES = ['Web & pentest', 'Cryptographie', 'Forensics & réseau', 'Reverse & pwn'];
+/** SUP'COM n'a qu'une filière (télécommunications) : seule l'année compte. */
+export const LEVELS = ['1re année', '2e année', '3e année'];
