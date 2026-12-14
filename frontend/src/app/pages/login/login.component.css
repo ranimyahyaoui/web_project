@@ -23,3 +23,36 @@
 .shadow-card {
   box-shadow: var(--shadow);
 }
+
+/* Thème sombre : le bord droit du panneau se fond dans le fond de la page (pas de coupure nette).
+   En thème clair, le contraste sombre / clair reste franc. */
+:host-context([data-theme='dark']) .login-aside::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 45%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--paper));
+}
+.login-aside > * {
+  position: relative;
+  z-index: 2;
+}
+/* Accroche du panneau : grande typographie, centrée dans la hauteur disponible. */
+.login-hero {
+  margin-block: auto;
+}
+.login-title {
+  max-width: 11ch;
+  font-size: clamp(3.25rem, 5vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.login-benefits {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 3.25rem;
+  font-size: clamp(1.2rem, 1.6vw, 1.6rem);
+  line-height: 1.3;
+}
