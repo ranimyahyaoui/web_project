@@ -64,7 +64,8 @@ export class CalendarComponent {
   private readonly formPanel = viewChild<ElementRef<HTMLElement>>('formPanel');
 
   protected readonly activities = createLoader(() =>
-    this.api.activities({}, this.auth.isAdmin()),
+    // Le calendrier montre aussi les mois passés, activités terminées comprises.
+    this.api.activities({ past: '1' }, this.auth.isAdmin()),
   );
   protected readonly month = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   private readonly picked = signal<string | null>(null);

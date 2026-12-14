@@ -32,7 +32,14 @@
   <div class="ticket-perf" aria-hidden="true"></div>
 
   <div class="flex items-end justify-between gap-3 px-[22px] pb-[18px] pt-4">
-    <app-seat-gauge [taken]="activity().taken" [capacity]="activity().capacity" />
+    @if (activity().status === 'past') {
+      <p class="text-[13px] text-muted">
+        Terminée · <strong class="font-semibold text-ink">{{ activity().taken }}</strong>
+        {{ activity().taken > 1 ? 'participants' : 'participant' }}
+      </p>
+    } @else {
+      <app-places-gauge [taken]="activity().taken" [capacity]="activity().capacity" />
+    }
     <a
       [routerLink]="link()"
       class="btn btn-sm"

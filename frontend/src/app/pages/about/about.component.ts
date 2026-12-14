@@ -30,7 +30,7 @@ export class AboutComponent {
     {
       icon: 'rocket',
       title: 'Apprendre en faisant',
-      text: 'Chaque activité se termine par quelque chose qui fonctionne : un dépôt, un capteur, une application.',
+      text: 'Chaque activité comprend un lab pratique : un flag trouvé, une faille démontrée, une machine compromise.',
     },
     {
       icon: 'handshake',

@@ -39,9 +39,10 @@ export const home = async (_req, res, next) => {
 
 export const list = async (req, res, next) => {
   try {
-    const { type, pole, q, available } = req.query;
+    const { type, pole, q, available, past } = req.query;
+    // Les activités terminées ne sont renvoyées que sur demande (?past=1, calendrier).
     let activities = (await listActivities()).filter(
-      (activity) => activity.status !== 'past',
+      (activity) => past === '1' || activity.status !== 'past',
     );
 
     if (type)

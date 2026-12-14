@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { longDate, plural, shortDate } from '../../core/format';
+import { activityDates, longDate, plural, shortDate } from '../../core/format';
 import { createLoader } from '../../core/loader';
 import { ActivityType, ApiError, ResourceStage } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -69,9 +69,7 @@ export class ActivityDetailComponent {
       {
         icon: 'calendar',
         term: twoDays ? 'Dates' : 'Date',
-        value: twoDays
-          ? `${longDate(activity.sessions[0])} et ${longDate(activity.sessions[1]).toLowerCase()}`
-          : longDate(activity.date),
+        value: activityDates(activity),
       },
       { icon: 'clock', term: 'Horaire', value: `${activity.startTime} – ${activity.endTime}` },
       { icon: 'map-pin', term: 'Lieu', value: activity.location },

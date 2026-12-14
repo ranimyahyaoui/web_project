@@ -32,6 +32,20 @@ export function longDate(iso: string): string {
   );
 }
 
+/**
+ * Date d'une activité ; un bootcamp ou un événement sur deux jours affiche les deux :
+ * "Samedi 14 novembre 2026 et dimanche 15 novembre 2026".
+ */
+export function activityDates(
+  activity: { type: string; date: string; sessions: string[] },
+  format: (iso: string) => string = longDate,
+): string {
+  const [first, second] = activity.sessions;
+  return activity.type !== 'formation' && activity.sessions.length === 2
+    ? `${format(first)} et ${format(second).toLowerCase()}`
+    : format(activity.date);
+}
+
 /** "Novembre 2026" */
 export function monthLabel(date: Date): string {
   return capitalize(date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
