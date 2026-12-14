@@ -6,6 +6,8 @@ import { BreadcrumbComponent } from '../../components/breadcrumb.component';
 import { IconComponent } from '../../components/icon.component';
 import { ErrorStateComponent, LoadingComponent } from '../../components/states.component';
 
+const TECHNICAL_TEAM = 'Technical Team';
+
 @Component({
   selector: 'app-board',
   styleUrl: './board.component.css',
@@ -18,17 +20,24 @@ export class BoardComponent {
   protected readonly board = createLoader(() => this.api.board());
   protected readonly gradients = ['gradient-d', 'gradient-b', 'gradient-c', 'gradient-a'];
 
-  /** Membres regroupés par équipe, dans l'ordre du bureau (l'API les renvoie déjà triés). */
+  /** Deux sections : l'Executive Board (direction et autres équipes) puis la Technical Team. */
   protected readonly teams = computed(() => {
-    const teams: { name: string; members: BoardMember[] }[] = [];
-    for (const member of this.board.data() ?? []) {
-      const name = member.team || 'Bureau';
-      const team = teams.find((t) => t.name === name);
-      if (team) team.members.push(member);
-      else teams.push({ name, members: [member] });
-    }
-    return teams;
+    const members = this.board.data() ?? [];
+    const isTechnical = (member: BoardMember) => member.team === TECHNICAL_TEAM;
+    return [
+      { name: 'Executive Board', members: members.filter((m) => !isTechnical(m)) },
+      { name: TECHNICAL_TEAM, members: members.filter(isTechnical) },
+    ].filter((section) => section.members.length);
   });
+
+  /** "Design Manager · Community Team" ; la direction et l'équipe technique n'ont que leur rôle. */
+  protected roleOf(member: BoardMember): string {
+    // Les membres de l'équipe technique sans rôle particulier : « Member ».
+    if (member.position === member.team) return 'Member';
+    return member.team && member.team !== 'Direction' && member.team !== TECHNICAL_TEAM
+      ? `${member.position} · ${member.team}`
+      : member.position;
+  }
 
   constructor() {
     this.board.load();

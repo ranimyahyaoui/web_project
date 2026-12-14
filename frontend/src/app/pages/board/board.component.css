@@ -69,13 +69,27 @@
 .mt-10 {
   margin-top: 2.5rem;
 }
+/* Deux colonnes sur téléphone, trois sur tablette, quatre sur ordinateur. */
+.board-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .board-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .board-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .team-title {
   font-size: 25px;
   font-weight: 700;
 }
 .member-photo {
   display: block;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   width: 100%;
   height: auto;
   border-radius: 14px;
