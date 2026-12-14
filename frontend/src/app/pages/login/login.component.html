@@ -1,16 +1,15 @@
 <div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
   <aside
-    class="relative hidden flex-col justify-between overflow-hidden bg-hero p-10 text-hero-ink lg:flex"
+    class="login-aside relative hidden flex-col gap-10 overflow-hidden bg-hero p-10 text-hero-ink lg:flex"
   >
     <a routerLink="/" aria-label="SC2 Connect, accueil"><app-logo [onNight]="true" /></a>
-    <div>
-      <h2 class="max-w-[12ch] text-[39px] font-extrabold leading-[1.05]">
-        Votre espace membre vous attend.
-      </h2>
-      <ul class="mt-7 grid gap-3 text-[15px] text-hero-muted">
+
+    <div class="login-hero">
+      <h2 class="login-title font-extrabold">Votre espace membre vous attend.</h2>
+      <ul class="login-benefits text-hero-muted">
         @for (benefit of benefits; track benefit.text) {
-          <li class="flex items-center gap-3">
-            <app-icon [name]="benefit.icon" class="text-green" />{{ benefit.text }}
+          <li class="flex items-center gap-4">
+            <app-icon [name]="benefit.icon" [size]="26" class="text-green" />{{ benefit.text }}
           </li>
         }
       </ul>
