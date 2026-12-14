@@ -33,8 +33,9 @@ L'interface est disponible à `http://localhost:4200` et l'API à `http://localh
 Le proxy Angular redirige les requêtes `/api` vers le serveur en développement.
 Au premier démarrage, l'API peuple automatiquement une base vide avec les données de démonstration.
 
-Les mêmes opérations sont aussi disponibles depuis la racine avec `npm run setup`,
-`npm run db:migrate`, `npm run dev:backend` et `npm run dev:frontend`.
+Les mêmes opérations sont aussi disponibles depuis la racine : `npm run setup` (installation),
+puis, après avoir créé `backend/.env`, `npm run db:migrate`, `npm run dev:backend` et
+`npm run dev:frontend`.
 
 Commandes utiles :
 
@@ -84,10 +85,13 @@ backend/
     schema.prisma    Modèle SQLite/Prisma
     seed.js          Données de démonstration
   routes/            Déclaration des endpoints REST
+  scripts/test.js    Lance les tests sur une base SQLite temporaire
   tests/             Tests d'intégration de l'API
   server.js          Configuration et démarrage Express
 
 frontend/
+  public/
+    images/bureau/   Photos des membres du bureau
   src/
     styles.css       Reset, thème et utilitaires à valeurs entre crochets
     app/
@@ -95,6 +99,7 @@ frontend/
       components/    Composants partagés, chacun avec son propre fichier CSS
       pages/         Pages Angular, chacune avec son propre fichier CSS
   angular.json       Configuration de compilation Angular
+  proxy.conf.json    Redirige /api vers le serveur Express en développement
 ```
 
 ## Comment lire le code
@@ -115,18 +120,27 @@ lit ou modifie les données avec Prisma.
 ## Fonctionnalités
 
 - Pages publiques : accueil, activités et détails, calendrier, bureau, à propos et contact.
-- Recherche et filtres d'activités.
+- Quatre types d'activités : workshop, bootcamp (une journée ou deux jours consécutifs),
+  formation (plusieurs séances) et événement, chacun dans les lieux autorisés pour ce type.
+- Page de chaque activité : programme détaillé (créneaux par jour ou par séance, labs
+  pratiques) et ressources en ligne (prérequis, pendant l'activité, pour aller plus loin).
+- Recherche et filtres d'activités ; le calendrier affiche aussi les activités passées.
 - Connexion, demande d'adhésion, espaces membre et administrateur.
-- Réservations, liste d'attente et annulation avec promotion du prochain membre.
-- Gestion des adhésions et des cotisations.
-- Styles CSS classiques; Tailwind n'est pas utilisé.
+- Réservations, liste d'attente et annulation avec promotion du prochain membre ;
+  une réservation ne s'annule plus une fois l'activité commencée.
+- Archives de l'espace membre : les activités passées auxquelles le membre a participé.
+- Gestion des adhésions et des cotisations ; les membres du bureau ne paient pas de cotisation.
+- Le bureau ajoute, modifie et supprime les activités depuis le calendrier.
+- Styles CSS classiques ; Tailwind n'est pas utilisé.
 
 ## API
 
 | Méthode | Route | Fonction |
 | --- | --- | --- |
+| GET | `/api/health` | Vérifie que l'API répond |
+| GET | `/api/home` | Données de l'accueil (activités à venir, chiffres, actualités) |
 | GET | `/api/stats` | Chiffres clés |
-| GET | `/api/activities` | Liste filtrable des activités |
+| GET | `/api/activities` | Liste filtrable des activités à venir (`?past=1` inclut les activités passées) |
 | GET | `/api/activities/:slug` | Détail et réservation de l'utilisateur |
 | GET | `/api/board`, `/api/news` | Bureau et actualités |
 | POST | `/api/contact` | Envoyer un message |
@@ -139,4 +153,6 @@ lit ou modifie les données avec Prisma.
 | GET | `/api/admin/overview` | Tableau de bord admin |
 | PATCH | `/api/admin/adhesions/:id` | Valider/refuser une adhésion |
 | PATCH | `/api/admin/payments/:userId` | Modifier une cotisation |
-"# web_project1" 
+| POST | `/api/admin/activities` | Ajouter une activité |
+| PUT | `/api/admin/activities/:id` | Modifier une activité |
+| DELETE | `/api/admin/activities/:id` | Supprimer une activité |
