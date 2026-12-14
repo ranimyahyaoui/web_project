@@ -48,51 +48,51 @@ const POLES = [
 // Bureau 2026-2027 : noms, rôles et équipes tels que publiés par le club.
 const BOARD = [
   {
-    first: 'Aziz', last: 'Barhoumi', team: 'Direction', position: 'Chair',
+    first: 'Aziz', last: 'Barhoumi', team: 'Direction', position: 'Président',
     description: 'Représente le club et coordonne le bureau.',
   },
   {
-    first: 'Haythem', last: 'Rekik', team: 'Direction', position: 'Vice-Chair',
+    first: 'Haythem', last: 'Rekik', team: 'Direction', position: 'Vice-président',
     description: 'Seconde la présidence et suit les partenariats du club.',
   },
   {
-    first: 'Hamza', last: 'Chaabani', team: 'Technical Team', position: 'Team Leader',
+    first: 'Hamza', last: 'Chaabani', team: 'Équipe technique', position: 'Chef de l’équipe technique',
     description: 'Pilote l’équipe technique : workshops, bootcamps et CTF.',
   },
   {
-    first: 'Chayma', last: 'Azzabou', team: 'Technical Team', position: 'Technical Team',
+    first: 'Chayma', last: 'Azzabou', team: 'Équipe technique', position: 'Membre de l’équipe technique',
     description: 'Prépare et anime les workshops et leurs labs pratiques.',
   },
   {
-    first: 'Ranim', last: 'Yahyaoui', team: 'Technical Team', position: 'Technical Team',
+    first: 'Ranim', last: 'Yahyaoui', team: 'Équipe technique', position: 'Membre de l’équipe technique',
     description: 'Prépare et anime les workshops et leurs labs pratiques.',
   },
   {
-    first: 'Youssef', last: 'Kobbi', team: 'Technical Team', position: 'Technical Team',
+    first: 'Youssef', last: 'Kobbi', team: 'Équipe technique', position: 'Membre de l’équipe technique',
     description: 'Prépare et anime les workshops et leurs labs pratiques.',
   },
   {
-    first: 'Youssef', last: 'Feki', team: 'Community Team', position: 'Design Manager',
+    first: 'Youssef', last: 'Feki', team: 'Équipe communauté', position: 'Responsable design',
     description: 'Identité visuelle du club, affiches et supports.',
   },
   {
-    first: 'Rana', last: 'Ben Salem', team: 'Community Team', position: 'Media Manager',
+    first: 'Rana', last: 'Ben Salem', team: 'Équipe communauté', position: 'Responsable médias',
     description: 'Photos, vidéos et réseaux sociaux du club.',
   },
   {
-    first: 'Moslem', last: 'Brahem', team: 'Communication Team', position: 'Human Resources',
+    first: 'Moslem', last: 'Brahem', team: 'Équipe communication', position: 'Responsable ressources humaines',
     description: 'Accueil des nouveaux membres et suivi de l’équipe.',
   },
   {
-    first: 'Mohamed', last: 'Jeljli', team: 'Communication Team', position: 'Communication Manager',
+    first: 'Mohamed', last: 'Jeljli', team: 'Équipe communication', position: 'Responsable communication',
     description: 'Annonces, partenaires et relations extérieures.',
   },
   {
-    first: 'Aziz', last: 'Jalleli', team: 'Management Team', position: 'Treasurer',
+    first: 'Aziz', last: 'Jalleli', team: 'Équipe gestion', position: 'Trésorier',
     description: 'Cotisations, budget et suivi des paiements.',
   },
   {
-    first: 'Elyes', last: 'Bouzid', team: 'Management Team', position: 'General Secretary',
+    first: 'Elyes', last: 'Bouzid', team: 'Équipe gestion', position: 'Secrétaire général',
     description: 'Adhésions, comptes rendus et organisation interne.',
   },
 ];

@@ -84,7 +84,7 @@ model BoardMember {
   position    String
   description String
   email       String
-  /// Équipe du bureau (Technical Team, Management Team…), pour regrouper la page Bureau.
+  /// Équipe du bureau (Direction, Équipe technique, Équipe gestion…), pour regrouper la page Bureau.
   team        String @default("")
   /// Chemin de la photo servie par le front, par exemple "/images/bureau/aziz-barhoumi.jpg".
   photo       String @default("")

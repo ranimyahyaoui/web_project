@@ -558,7 +558,7 @@ test('le bureau compte douze membres, tous administrateurs du site', async () =>
   assert.equal(board.length, 12);
   assert.deepEqual(
     [...new Set(board.map((m) => m.team))],
-    ['Direction', 'Technical Team', 'Community Team', 'Communication Team', 'Management Team'],
+    ['Direction', 'Équipe technique', 'Équipe communauté', 'Équipe communication', 'Équipe gestion'],
   );
   assert.ok(board.every((m) => /^[a-z]+\.[a-z]+@supcom\.tn$/.test(m.email)));
   assert.ok(board.every((m) => m.photo.startsWith('/images/bureau/')));
