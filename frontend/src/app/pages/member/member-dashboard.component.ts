@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { daysUntil, longDate, plural, shortDate, toIso } from '../../core/format';
+import { activityDates, daysUntil, longDate, plural, shortDate, toIso } from '../../core/format';
 import { createLoader } from '../../core/loader';
 import { ApiError, Reservation } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -65,6 +65,7 @@ export class MemberDashboardComponent {
       .sort((a, b) => b.activity.date.localeCompare(a.activity.date)),
   );
   protected readonly plural = plural;
+  protected readonly activityDates = activityDates;
   /** Prochaine activité réservée, à partir d'aujourd'hui. */
   protected readonly next = computed(() =>
     this.upcoming().find((r) => daysUntil(r.activity.date) >= 0),

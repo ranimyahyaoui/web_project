@@ -544,3 +544,11 @@ test('une réservation ne s’annule plus une fois l’activité commencée ou t
     assert.equal(status, 409);
   }
 });
+
+test('le calendrier peut demander les activités passées', async () => {
+  const upcoming = (await call('GET', '/activities')).data;
+  const all = (await call('GET', '/activities?past=1')).data;
+  assert.ok(upcoming.every((a) => a.status !== 'past'));
+  assert.ok(all.some((a) => a.slug === 'intro-osint' && a.status === 'past'));
+  assert.equal(all.length, upcoming.length + 3);
+});

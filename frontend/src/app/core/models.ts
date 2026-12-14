@@ -176,6 +176,8 @@ export interface ActivityFilters {
   pole?: string;
   q?: string;
   available?: string;
+  /** "1" : inclure les activités terminées (calendrier). */
+  past?: string;
 }
 
 export interface AdhesionForm {

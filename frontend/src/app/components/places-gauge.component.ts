@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 /** Jauge de places : une barre de remplissage, le texte donne le chiffre exact. */
 @Component({
-  selector: 'app-seat-gauge',
-  styleUrl: './seat-gauge.component.css',
+  selector: 'app-places-gauge',
+  styleUrl: './places-gauge.component.css',
   template: `
     <div class="h-[7px] w-[150px] overflow-hidden rounded-full bg-line" aria-hidden="true">
       <div class="h-full rounded-full bg-ink" [style.width.%]="(taken() / capacity()) * 100"></div>
@@ -20,7 +20,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   host: { class: 'block min-w-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SeatGaugeComponent {
+export class PlacesGaugeComponent {
   readonly taken = input.required<number>();
   readonly capacity = input.required<number>();
 
