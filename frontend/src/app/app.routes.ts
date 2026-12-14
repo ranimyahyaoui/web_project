@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, guestGuard, memberGuard } from './core/auth.guard';
 import { PublicLayoutComponent } from './components/public-layout.component';
 
-// Chaque page de l'arborescence (objectif 2) correspond à une route.
+// Chaque page de l'arborescence correspond à une route.
 // Les pages sont chargées à la demande (loadComponent) pour alléger le premier affichage.
 export const routes: Routes = [
   {

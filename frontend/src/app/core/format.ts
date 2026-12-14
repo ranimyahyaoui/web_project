@@ -49,7 +49,7 @@ export const initials = (firstName: string, lastName: string) =>
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-/** "React de A à Z (6 séances)" devient "React de A à Z". */
+/** "Pentest web : les failles essentielles (5 séances)" devient "Pentest web : les failles essentielles". */
 export const shortTitle = (title: string) => title.split(' (')[0];
 
 /** "14h00" (format de l'API) devient "14:00" (champ <input type="time">). */
@@ -57,13 +57,23 @@ export const toTimeInput = (time: string) => time.replace('h', ':');
 /** "14:00" devient "14h00". */
 export const fromTimeInput = (time: string) => time.replace(':', 'h');
 
-export const TYPE_LABELS: Record<'workshop' | 'formation' | 'evenement', string> = {
+export const TYPE_LABELS: Record<'workshop' | 'bootcamp' | 'formation' | 'evenement', string> = {
   workshop: 'Workshop',
+  bootcamp: 'Bootcamp',
   formation: 'Formation',
   evenement: 'Événement',
 };
 
-export const POLES = ['Développement web', 'Cybersécurité', 'IA & data', 'Électronique & IoT'];
+/** Les seuls lieux auxquels le club a accès, selon le type d'activité. */
+const AMPHIS = ['Amphi Ibn Al-Haytham', 'Amphi Al-Khawarizmi', 'Amphi Ibn Rochd'];
+export const PLACES_BY_TYPE: Record<'workshop' | 'bootcamp' | 'formation' | 'evenement', string[]> = {
+  workshop: [...AMPHIS, 'Salle B315', 'Salle A301'],
+  bootcamp: AMPHIS,
+  formation: AMPHIS,
+  evenement: ['Bibliothèque', ...AMPHIS],
+};
+
+export const POLES =['Web & pentest', 'Cryptographie', 'Forensics & réseau', 'Reverse & pwn'];
 export const LEVELS = [
   '1re année Tronc commun',
   '2e année Télécom',

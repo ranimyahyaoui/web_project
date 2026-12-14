@@ -45,23 +45,23 @@ export class HomeComponent {
   protected readonly poles: { icon: IconName; name: string; text: string }[] = [
     {
       icon: 'code-xml',
-      name: 'Développement web',
-      text: 'Du HTML aux frameworks modernes, en passant par Git et le déploiement.',
+      name: 'Web & pentest',
+      text: 'Injections SQL, XSS et contrôle d’accès, sur des applications prévues pour s’entraîner.',
     },
     {
-      icon: 'shield-check',
-      name: 'Cybersécurité',
-      text: 'CTF, bonnes pratiques et sécurité des applications et des réseaux.',
+      icon: 'key-round',
+      name: 'Cryptographie',
+      text: 'Des chiffrements historiques à RSA, et les erreurs qui les rendent cassables.',
     },
     {
-      icon: 'brain-circuit',
-      name: 'IA & data',
-      text: 'Python, analyse de données et premiers modèles d’apprentissage.',
+      icon: 'search',
+      name: 'Forensics & réseau',
+      text: 'Analyse de trafic avec Wireshark, investigation numérique et réponse à incident.',
     },
     {
       icon: 'cpu',
-      name: 'Électronique & IoT',
-      text: 'Microcontrôleurs, capteurs et objets connectés, du prototype à la démo.',
+      name: 'Reverse & pwn',
+      text: 'Assembleur, Ghidra et GDB pour comprendre un binaire, puis l’exploiter.',
     },
   ];
 
@@ -80,7 +80,8 @@ export class HomeComponent {
     },
   ];
 
-  protected readonly newsGradients = ['gradient-a', 'gradient-b', 'gradient-c'];
+  /** Couleur de l'étiquette dans l'en-tête terminal de chaque actualité. */
+  protected readonly newsAccents = ['term-green', 'term-blue', 'term-violet'];
 
   // Réseau de nœuds reliés, motif de fond de la charte.
   protected readonly nodes = [

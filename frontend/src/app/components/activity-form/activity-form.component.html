@@ -38,7 +38,7 @@
       id="activity-title"
       class="field-input"
       formControlName="title"
-      placeholder="Git & GitHub : collaborer sans conflits"
+      placeholder="Intro à la cryptographie"
       [attr.aria-invalid]="errors.of('title') ? 'true' : null"
     />
     <app-field-error [message]="errors.of('title')" />
@@ -76,17 +76,27 @@
         [attr.aria-invalid]="errors.of('date') ? 'true' : null"
       />
       <app-field-error [message]="errors.of('date')" />
+      @if (canSpanTwoDays()) {
+        <label class="mt-2 flex items-center gap-2 text-[15px]">
+          <input type="checkbox" formControlName="twoDays" />
+          Sur deux jours (le lendemain inclus)
+        </label>
+        <app-field-error [message]="errors.of('sessions')" />
+      }
     </div>
   }
   <div>
     <label for="activity-location" class="field-label">Lieu</label>
-    <input
+    <select
       id="activity-location"
       class="field-input"
       formControlName="location"
-      placeholder="Salle B12, bâtiment B"
       [attr.aria-invalid]="errors.of('location') ? 'true' : null"
-    />
+    >
+      @for (place of places(); track place) {
+        <option [value]="place">{{ place }}</option>
+      }
+    </select>
     <app-field-error [message]="errors.of('location')" />
   </div>
   <div>
@@ -178,6 +188,45 @@
     ></textarea>
     <app-field-error [message]="errors.of('outcomes')" />
   </div>
+
+  <div class="md:col-span-2">
+    <label for="activity-agenda" class="field-label">Programme (un créneau par ligne)</label>
+    <textarea
+      id="activity-agenda"
+      rows="5"
+      class="field-input"
+      formControlName="agenda"
+      placeholder="14h00 | Accueil&#10;14h20 | Les bases | Détail facultatif&#10;16h00 | Lab pratique"
+      [attr.aria-invalid]="errors.of('agenda') ? 'true' : null"
+    ></textarea>
+    <p class="mt-1 text-[13px] text-muted">
+      Format : heure | titre | détail. Pour un autre jour ou une autre séance, commencez la ligne
+      par J2 ou S2.
+    </p>
+    <app-field-error [message]="errors.of('agenda')" />
+  </div>
+
+  @if (hasResources()) {
+    @for (field of resourceFields; track field.control) {
+      <div class="md:col-span-2">
+        <label [for]="'activity-' + field.control" class="field-label">{{ field.label }}</label>
+        <textarea
+          [id]="'activity-' + field.control"
+          rows="3"
+          class="field-input"
+          [formControlName]="field.control"
+          placeholder="CryptoHack | https://cryptohack.org/ | Note facultative"
+        ></textarea>
+      </div>
+    }
+    <div class="md:col-span-2">
+      <p class="text-[13px] text-muted">
+        Une ressource par ligne : titre | lien | note. Sans lien, la ressource est affichée comme un
+        support distribué sur place.
+      </p>
+      <app-field-error [message]="errors.of('resources')" />
+    </div>
+  }
 
   <div class="flex flex-wrap gap-2 md:col-span-2">
     <button type="submit" class="btn btn-primary" [disabled]="saving()">

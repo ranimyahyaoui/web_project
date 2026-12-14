@@ -44,6 +44,7 @@ export class MemberDashboardComponent {
   protected readonly links: ShellLink[] = [
     { fragment: 'tableau', label: 'Tableau de bord', icon: 'layout-dashboard' },
     { fragment: 'reservations', label: 'Mes réservations', icon: 'ticket' },
+    { fragment: 'archives', label: 'Archives', icon: 'book-open' },
     { fragment: 'adhesion', label: 'Mon adhésion', icon: 'id-card' },
   ];
 
@@ -57,6 +58,13 @@ export class MemberDashboardComponent {
   protected readonly upcoming = computed(() =>
     (this.dashboard.data()?.reservations ?? []).filter((r) => r.activity.status !== 'past'),
   );
+  /** Activités passées auxquelles le membre a participé, de la plus récente à la plus ancienne. */
+  protected readonly archive = computed(() =>
+    (this.dashboard.data()?.reservations ?? [])
+      .filter((r) => r.activity.status === 'past' && r.status === 'CONFIRMED')
+      .sort((a, b) => b.activity.date.localeCompare(a.activity.date)),
+  );
+  protected readonly plural = plural;
   /** Prochaine activité réservée, à partir d'aujourd'hui. */
   protected readonly next = computed(() =>
     this.upcoming().find((r) => daysUntil(r.activity.date) >= 0),

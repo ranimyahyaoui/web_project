@@ -20,6 +20,7 @@ interface Day {
 
 const EVENT_CLASS: Record<ActivityType, string> = {
   workshop: 'bg-green-tint text-green-ink border-green-ink',
+  bootcamp: 'bg-amber-tint text-amber-ink border-amber-ink',
   formation: 'bg-blue-tint text-blue border-blue',
   evenement: 'bg-violet-tint text-violet border-violet',
 };

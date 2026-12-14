@@ -19,6 +19,10 @@
   background-color: var(--blue-tint);
   color: var(--blue);
 }
+.b-bootcamp {
+  background-color: var(--amber-tint);
+  color: var(--amber-ink);
+}
 .b-evenement {
   background-color: var(--violet-tint);
   color: var(--violet);

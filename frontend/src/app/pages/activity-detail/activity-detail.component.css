@@ -133,6 +133,117 @@
 .gradient-c {
   background: linear-gradient(135deg, #6a4be8, #132650);
 }
+.gradient-d {
+  background: linear-gradient(135deg, #e8a317, #8a5a00 45%, #132650);
+}
+/* Programme : une ligne verticale relie les créneaux. */
+.agenda-day {
+  margin-top: 1.5rem;
+  font-size: 17px;
+  font-weight: 700;
+}
+.agenda {
+  margin-top: 1rem;
+  border-left: 2px solid var(--line);
+  margin-left: 0.5rem;
+}
+.agenda-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0 0 1.1rem 1.25rem;
+}
+.agenda-item:last-child {
+  padding-bottom: 0;
+}
+.agenda-item::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 0.35rem;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--green-ink);
+  background-color: var(--paper);
+}
+.agenda-time {
+  font-family: Bricolage Grotesque Variable, Onest Variable, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green-ink);
+}
+.agenda-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.agenda-detail {
+  margin-top: 0.15rem;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Ressources : avant, pendant et après l'activité. */
+.resource-groups {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .resource-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.resource-group {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--surface);
+  padding: 1rem 1.1rem;
+}
+.resource-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 15px;
+  font-weight: 700;
+}
+.resource-list {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.resource-link,
+.resource-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.resource-link {
+  color: var(--green-ink);
+}
+.resource-link app-icon {
+  display: inline-block;
+  margin-left: 0.25rem;
+  vertical-align: -2px;
+}
+.resource-link:hover {
+  text-decoration: underline;
+}
+.resource-note {
+  margin-top: 0.15rem;
+  font-size: 13px;
+  color: var(--muted);
+}
+.places-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--line);
+}
+.places-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--ink);
+}
 .fixed {
   position: fixed;
 }

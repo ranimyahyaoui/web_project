@@ -55,6 +55,10 @@ model Activity {
   bring       String         @default("")
   outcomes    String         @default("[]")
   sessions    String         @default("[]")
+  /// Programme détaillé : [{ day, time, title, detail }], day = jour ou séance (à partir de 1).
+  agenda      String         @default("[]")
+  /// Ressources en ligne : [{ stage: before|during|after, title, url, note }].
+  resources   String         @default("[]")
   registrations Registration[]
 
   @@index([date])
@@ -66,14 +70,11 @@ model Registration {
   activityId Int
   code       String   @unique
   status     String   @default("CONFIRMED")
-  /// Numéro de la place choisie (1 à capacity). Vide pour la liste d'attente.
-  seat       Int?
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
   @@unique([userId, activityId])
-  @@unique([activityId, seat])
   @@index([activityId, status])
 }
 

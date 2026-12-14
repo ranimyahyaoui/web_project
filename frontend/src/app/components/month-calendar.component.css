@@ -140,6 +140,15 @@
 .bg-surface-2 {
   background-color: var(--surface-2);
 }
+.bg-amber-tint {
+  background-color: var(--amber-tint);
+}
+.text-amber-ink {
+  color: var(--amber-ink);
+}
+.border-amber-ink {
+  border-color: var(--amber-ink);
+}
 .bg-violet-tint {
   background-color: var(--violet-tint);
 }

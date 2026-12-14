@@ -70,6 +70,7 @@ export class ActivitiesComponent {
   protected readonly types = [
     { value: '', label: 'Toutes' },
     { value: 'workshop', label: 'Workshops' },
+    { value: 'bootcamp', label: 'Bootcamps' },
     { value: 'formation', label: 'Formations' },
     { value: 'evenement', label: 'Événements' },
   ];

@@ -32,6 +32,7 @@ export class FooterComponent {
       title: 'Activités',
       links: [
         { label: 'Workshops', to: '/activites', query: { type: 'workshop' } },
+        { label: 'Bootcamps', to: '/activites', query: { type: 'bootcamp' } },
         { label: 'Formations', to: '/activites', query: { type: 'formation' } },
         { label: 'Événements', to: '/activites', query: { type: 'evenement' } },
         { label: 'Calendrier', to: '/calendrier' },

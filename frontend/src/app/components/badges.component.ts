@@ -11,6 +11,7 @@ interface BadgeStyle {
 
 const TYPES: Record<ActivityType, BadgeStyle> = {
   workshop: { label: 'Workshop', icon: 'wrench', className: 'b-workshop' },
+  bootcamp: { label: 'Bootcamp', icon: 'rocket', className: 'b-bootcamp' },
   formation: { label: 'Formation', icon: 'graduation-cap', className: 'b-formation' },
   evenement: { label: 'Événement', icon: 'sparkles', className: 'b-evenement' },
 };

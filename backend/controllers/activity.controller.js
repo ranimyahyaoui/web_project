@@ -71,24 +71,15 @@ export const detail = async (req, res, next) => {
     if (!activity)
       return res.status(404).json({ error: 'Activité introuvable.' });
 
-    const [myRegistration, seats] = await Promise.all([
-      req.user
-        ? prisma.registration.findUnique({
-            where: {
-              userId_activityId: { userId: req.user.id, activityId: activity.id },
-            },
-            select: { id: true, code: true, status: true, seat: true },
-          })
-        : null,
-      prisma.registration.findMany({
-        where: { activityId: activity.id, status: 'CONFIRMED', seat: { not: null } },
-        select: { seat: true },
-        orderBy: { seat: 'asc' },
-      }),
-    ]);
-    // Le plan de salle n'indique que les numéros occupés, jamais qui les occupe.
-    const takenSeats = seats.map((row) => row.seat);
-    return res.json({ ...activity, takenSeats, myRegistration });
+    const myRegistration = req.user
+      ? await prisma.registration.findUnique({
+          where: {
+            userId_activityId: { userId: req.user.id, activityId: activity.id },
+          },
+          select: { id: true, code: true, status: true },
+        })
+      : null;
+    return res.json({ ...activity, myRegistration });
   } catch (error) {
     return next(error);
   }

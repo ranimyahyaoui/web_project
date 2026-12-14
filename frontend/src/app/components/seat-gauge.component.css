@@ -1,23 +1,8 @@
-.seat {
-  height: 7px;
-  width: 7px;
-  border-radius: 2px;
-  background-color: var(--line);
-}
-.seat-taken {
-  background: var(--ink);
-}
-.seat-lg.seat-taken {
-  background: var(--ink);
-}
 .mt-2 {
   margin-top: 0.5rem;
 }
-.flex {
-  display: flex;
-}
-.flex-wrap {
-  flex-wrap: wrap;
+.h-full {
+  height: 100%;
 }
 .overflow-hidden {
   overflow: hidden;
