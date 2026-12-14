@@ -10,6 +10,7 @@ import {
   AdhesionRequest,
   AdminOverview,
   ApiError,
+  ContactMessage,
   PaymentStatus,
   Student,
 } from '../../core/models';
@@ -19,6 +20,8 @@ import { ActivityFormComponent } from '../../components/activity-form/activity-f
 import { PaymentBadgeComponent, TypeBadgeComponent } from '../../components/badges.component';
 import { IconComponent, IconName } from '../../components/icon.component';
 import { ErrorStateComponent, LoadingComponent } from '../../components/states.component';
+
+type MessageFilter = 'todo' | 'done' | 'all';
 
 const BAR: Record<ActivityType, string> = {
   workshop: 'bg-green',
@@ -51,6 +54,7 @@ export class AdminDashboardComponent {
     { fragment: 'indicateurs', label: 'Tableau de bord', icon: 'layout-dashboard' },
     { fragment: 'etudiants', label: 'Étudiants et paiements', icon: 'users' },
     { fragment: 'adhesions', label: 'Adhésions', icon: 'user-plus' },
+    { fragment: 'messages', label: 'Messages', icon: 'message-square' },
     { fragment: 'activites', label: 'Activités', icon: 'calendar' },
     { fragment: 'reservations', label: 'Réservations', icon: 'ticket' },
   ];
@@ -61,6 +65,11 @@ export class AdminDashboardComponent {
     { value: 'UNPAID', label: 'Non payé' },
   ];
   protected readonly paymentOptions = this.paymentFilters.slice(1);
+  protected readonly messageFilters: { value: MessageFilter; label: string }[] = [
+    { value: 'todo', label: 'À traiter' },
+    { value: 'done', label: 'Traités' },
+    { value: 'all', label: 'Tous' },
+  ];
   protected readonly bar = BAR;
   protected readonly initials = initials;
   protected readonly shortTitle = shortTitle;
@@ -76,6 +85,14 @@ export class AdminDashboardComponent {
   protected readonly overview = createLoader(() => this.api.adminOverview());
   protected readonly paymentFilter = signal<PaymentStatus | ''>('');
   protected readonly search = signal('');
+  protected readonly messageFilter = signal<MessageFilter>('todo');
+
+  protected readonly messages = computed(() => {
+    const filter = this.messageFilter();
+    return (this.overview.data()?.messages ?? []).filter(
+      (message) => filter === 'all' || message.handled === (filter === 'done'),
+    );
+  });
 
   protected readonly cards = computed<
     { icon: IconName; label: string; value: string | number; detail: string }[]
@@ -130,8 +147,8 @@ export class AdminDashboardComponent {
   }
 
   /** "il y a 3 jours" */
-  protected age(request: AdhesionRequest): string {
-    const days = -daysUntil(request.createdAt);
+  protected age(item: { createdAt: string }): string {
+    const days = -daysUntil(item.createdAt);
     return days <= 0 ? 'aujourd’hui' : `il y a ${plural(days, 'jour', 'jours')}`;
   }
 
@@ -161,6 +178,20 @@ export class AdminDashboardComponent {
       : '';
     if (!confirm(`Supprimer « ${item.title} » ?${warning}`)) return;
     this.run(this.api.deleteActivity(item.id));
+  }
+
+  /** Lien « Répondre » : ouvre la messagerie avec l'adresse et le sujet déjà remplis. */
+  protected replyLink(message: ContactMessage): string {
+    return `mailto:${message.email}?subject=${encodeURIComponent(`Re : ${message.subject}`)}`;
+  }
+
+  protected toggleHandled(message: ContactMessage): void {
+    this.run(this.api.setMessageHandled(message.id, !message.handled));
+  }
+
+  protected deleteMessage(message: ContactMessage): void {
+    if (!confirm(`Supprimer le message de ${message.name} ?`)) return;
+    this.run(this.api.deleteMessage(message.id));
   }
 
   protected activitySaved(): void {

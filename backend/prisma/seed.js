@@ -750,6 +750,35 @@ export async function seed(client = prisma) {
         },
       ],
     });
+    // Messages reçus par le formulaire de contact, à traiter depuis le tableau de bord.
+    await tx.contactMessage.createMany({
+      data: [
+        {
+          name: 'Salma Ben Amor',
+          email: 'salma.benamor@supcom.tn',
+          subject: 'Atelier sur la sécurité mobile',
+          message:
+            'Bonjour, serait-il possible d’organiser un atelier sur l’analyse d’applications Android ? Plusieurs étudiants de 2e année sont intéressés.',
+          createdAt: addDays(new Date(), -1),
+        },
+        {
+          name: 'Karim Mansour',
+          email: 'k.mansour@example.com',
+          subject: 'Partenariat pour le prochain CTF',
+          message:
+            'Bonjour, notre entreprise aimerait soutenir votre prochain CTF (lots et hébergement de l’infrastructure). Pouvons-nous en parler ?',
+          createdAt: addDays(new Date(), -3),
+        },
+        {
+          name: 'Youssef Ayari',
+          email: 'youssef.ayari@supcom.tn',
+          subject: 'Supports de la formation pentest',
+          message: 'Bonjour, où puis-je retrouver les supports de la première séance ? Merci !',
+          handled: true,
+          createdAt: addDays(new Date(), -9),
+        },
+      ],
+    });
   });
 }
 

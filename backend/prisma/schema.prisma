@@ -107,5 +107,9 @@ model ContactMessage {
   email     String
   subject   String
   message   String
+  /// Passe à true quand un membre du bureau a répondu ou traité le message.
+  handled   Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([handled])
 }

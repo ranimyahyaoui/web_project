@@ -113,6 +113,7 @@ const decisionSchema = z.object({ decision: z.enum(['ACTIVE', 'REFUSED']) });
 const paymentSchema = z.object({
   status: z.enum(['PAID', 'PENDING', 'UNPAID']),
 });
+const messageSchema = z.object({ handled: z.boolean() });
 
 router.use(requireAdmin);
 router.get('/overview', adminController.overview);
@@ -134,5 +135,8 @@ router.put(
   adminController.updateActivity,
 );
 router.delete('/activities/:id', adminController.deleteActivity);
+
+router.patch('/messages/:id', validate(messageSchema), adminController.setMessageHandled);
+router.delete('/messages/:id', adminController.deleteMessage);
 
 export default router;

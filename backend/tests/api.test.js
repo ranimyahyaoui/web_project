@@ -585,3 +585,50 @@ test('les membres du bureau ne paient pas de cotisation', async () => {
   });
   assert.equal(refused.status, 400);
 });
+
+test('le bureau lit les messages de contact, les marque comme traités puis les supprime', async () => {
+  await call('POST', '/contact', {
+    body: {
+      name: 'Inès Gharbi',
+      email: 'ines@example.com',
+      subject: 'Partenariat CTF',
+      message: 'Bonjour, notre entreprise souhaite parrainer votre prochain CTF.',
+    },
+  });
+
+  const admin = await login(DEMO.admin);
+  let overview = (await call('GET', '/admin/overview', { token: admin })).data;
+  const received = overview.messages.find((m) => m.subject === 'Partenariat CTF');
+  assert.ok(received, 'le message apparaît dans le tableau de bord');
+  assert.equal(received.handled, false);
+  const before = overview.stats.unhandledMessages;
+  assert.ok(before >= 1);
+
+  // Un membre n'a pas accès aux messages.
+  const member = await login(DEMO.member);
+  const forbidden = await call('PATCH', `/admin/messages/${received.id}`, {
+    token: member,
+    body: { handled: true },
+  });
+  assert.equal(forbidden.status, 403);
+
+  const invalid = await call('PATCH', `/admin/messages/${received.id}`, {
+    token: admin,
+    body: { handled: 'oui' },
+  });
+  assert.equal(invalid.status, 400);
+
+  const done = await call('PATCH', `/admin/messages/${received.id}`, {
+    token: admin,
+    body: { handled: true },
+  });
+  assert.equal(done.status, 200);
+  overview = (await call('GET', '/admin/overview', { token: admin })).data;
+  assert.equal(overview.messages.find((m) => m.id === received.id).handled, true);
+  assert.equal(overview.stats.unhandledMessages, before - 1);
+
+  const removed = await call('DELETE', `/admin/messages/${received.id}`, { token: admin });
+  assert.equal(removed.status, 200);
+  const again = await call('DELETE', `/admin/messages/${received.id}`, { token: admin });
+  assert.equal(again.status, 404);
+});

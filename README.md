@@ -199,6 +199,8 @@ lit ou modifie les données avec Prisma.
 - Archives de l'espace membre : les activités passées auxquelles le membre a participé.
 - Gestion des adhésions et des cotisations ; les membres du bureau ne paient pas de cotisation.
 - Le bureau ajoute, modifie et supprime les activités depuis le calendrier.
+- Messages du formulaire de contact dans le tableau de bord : répondre par e-mail,
+  marquer comme traité, filtrer et supprimer.
 - Thème sombre par défaut et thème clair au choix (bouton soleil/lune, choix mémorisé).
 - Styles CSS classiques ; Tailwind n'est pas utilisé.
 
@@ -219,12 +221,14 @@ lit ou modifie les données avec Prisma.
 | POST | `/api/activities/:slug/reservations` | Réserver (membre) |
 | DELETE | `/api/me/reservations/:id` | Annuler (membre) |
 | GET | `/api/me/dashboard` | Espace membre |
-| GET | `/api/admin/overview` | Tableau de bord admin |
+| GET | `/api/admin/overview` | Tableau de bord admin (dont les messages de contact) |
 | PATCH | `/api/admin/adhesions/:id` | Valider/refuser une adhésion |
 | PATCH | `/api/admin/payments/:userId` | Modifier une cotisation |
 | POST | `/api/admin/activities` | Ajouter une activité |
 | PUT | `/api/admin/activities/:id` | Modifier une activité |
 | DELETE | `/api/admin/activities/:id` | Supprimer une activité |
+| PATCH | `/api/admin/messages/:id` | Marquer un message de contact comme traité ou à traiter |
+| DELETE | `/api/admin/messages/:id` | Supprimer un message de contact |
 
 ## Erreurs fréquentes
 

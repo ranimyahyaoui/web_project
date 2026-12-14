@@ -156,6 +156,17 @@ export interface AdhesionRequest {
   createdAt: string;
 }
 
+/** Message reçu par le formulaire de contact. */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  handled: boolean;
+  createdAt: string;
+}
+
 export interface AdminOverview {
   stats: {
     members: number;
@@ -165,9 +176,11 @@ export interface AdminOverview {
     unpaid: number;
     paidRate: number;
     fillRate: number;
+    unhandledMessages: number;
   };
   students: Student[];
   requests: AdhesionRequest[];
+  messages: ContactMessage[];
   activities: Pick<
     Activity,
     'id' | 'slug' | 'title' | 'type' | 'date' | 'startTime' | 'taken' | 'capacity'

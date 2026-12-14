@@ -30,7 +30,9 @@ export class ApiService {
 
   // Public
   home(): Observable<{ activities: Activity[]; stats: Stats; news: News[] }> {
-    return this.http.get<{ activities: Activity[]; stats: Stats; news: News[] }>(`${this.base}/home`);
+    return this.http.get<{ activities: Activity[]; stats: Stats; news: News[] }>(
+      `${this.base}/home`,
+    );
   }
 
   stats(): Observable<Stats> {
@@ -127,5 +129,13 @@ export class ApiService {
 
   deleteActivity(id: number): Observable<Message> {
     return this.http.delete<Message>(`${this.base}/admin/activities/${id}`);
+  }
+
+  setMessageHandled(id: number, handled: boolean): Observable<Message> {
+    return this.http.patch<Message>(`${this.base}/admin/messages/${id}`, { handled });
+  }
+
+  deleteMessage(id: number): Observable<Message> {
+    return this.http.delete<Message>(`${this.base}/admin/messages/${id}`);
   }
 }

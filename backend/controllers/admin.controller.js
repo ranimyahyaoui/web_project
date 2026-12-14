@@ -15,7 +15,7 @@ function calculateFillRate(activities) {
 
 export const overview = async (_req, res, next) => {
   try {
-    const [students, requests, allActivities] = await Promise.all([
+    const [students, requests, allActivities, messages, unhandledMessages] = await Promise.all([
       // Les membres du bureau ne paient pas de cotisation : seuls les membres sont suivis ici.
       prisma.user.findMany({
         where: { membershipStatus: 'ACTIVE', role: 'MEMBER' },
@@ -50,6 +50,12 @@ export const overview = async (_req, res, next) => {
         orderBy: { createdAt: 'asc' },
       }),
       listActivities(),
+      // Messages du formulaire de contact : ceux à traiter d'abord, les plus récents en tête.
+      prisma.contactMessage.findMany({
+        orderBy: [{ handled: 'asc' }, { createdAt: 'desc' }],
+        take: 200,
+      }),
+      prisma.contactMessage.count({ where: { handled: false } }),
     ]);
 
     const normalizedStudents = students.map(({ payments, ...student }) => ({
@@ -79,7 +85,9 @@ export const overview = async (_req, res, next) => {
           ? Math.round((paid / normalizedStudents.length) * 100)
           : 0,
         fillRate,
+        unhandledMessages,
       },
+      messages,
       students: normalizedStudents,
       requests,
       activities: upcoming.map(
@@ -338,6 +346,38 @@ export const deleteActivity = async (req, res, next) => {
     // Les réservations liées sont supprimées avec l'activité (onDelete: Cascade).
     await prisma.activity.delete({ where: { id } });
     return res.json({ message: `« ${activity.title} » a été supprimée.` });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Messages du formulaire de contact.
+
+export const setMessageHandled = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const { handled } = req.body;
+    const { count } = await prisma.contactMessage.updateMany({
+      where: { id },
+      data: { handled },
+    });
+    if (count === 0) return res.status(404).json({ error: 'Message introuvable.' });
+    return res.json({
+      message: handled ? 'Message marqué comme traité.' : 'Message remis à traiter.',
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteMessage = async (req, res, next) => {
+  try {
+    const { count } = await prisma.contactMessage.deleteMany({
+      where: { id: Number(req.params.id) },
+    });
+    if (count === 0) return res.status(404).json({ error: 'Message introuvable.' });
+    return res.json({ message: 'Message supprimé.' });
   } catch (error) {
     return next(error);
   }

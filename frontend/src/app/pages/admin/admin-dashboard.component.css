@@ -57,3 +57,19 @@
     padding: 1.25rem;
   }
 }
+/* Messages de contact : bordure verte pour ceux à traiter, atténués une fois traités. */
+.contact-message {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--green);
+  border-radius: 12px;
+  padding: 0.875rem 1rem;
+  transition: opacity 0.2s;
+}
+.contact-message.is-handled {
+  border-left-color: var(--line-2);
+  opacity: 0.72;
+}
+.contact-message-body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
