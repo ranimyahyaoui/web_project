@@ -12,7 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "seed": "node prisma/seed.js",
     "test": "node scripts/test.js",
-    "db:deploy": "prisma migrate deploy",
+    "db:deploy": "prisma migrate deploy && prisma generate",
     "db:studio": "prisma studio --port 5555 --browser none"
   },
   "dependencies": {

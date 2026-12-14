@@ -76,7 +76,7 @@ Tables : `User`, `Payment`, `Activity`, `Registration`, `BoardMember`, `News`,
 
 | Commande (racine) | Fonction |
 | --- | --- |
-| `npm run db:deploy` | Applique les migrations existantes, sans rien effacer |
+| `npm run db:deploy` | Applique les migrations et régénère le client Prisma, sans rien effacer |
 | `npm run db:migrate` | Crée une nouvelle migration après une modification du schéma |
 | `npm run db:seed` | **Efface** les données puis recrée le jeu de démonstration |
 | `npm run db:studio` | Lance Prisma Studio sur le port 5555 |
@@ -240,6 +240,7 @@ lit ou modifie les données avec Prisma.
 | `Environment variable not found: DATABASE_URL` | `backend/.env` manque : copiez `backend/.env.example` en `backend/.env`. |
 | `@prisma/client did not initialize yet` | Lancez `npm install --prefix backend` (la génération du client Prisma suit l'installation). |
 | `The table ... does not exist` | Migrations non appliquées : `npm run db:deploy`. |
+| `Unknown argument` ou `Unknown field` dans les journaux `[api]` | Le client Prisma date d'avant le dernier `git pull` : `npm run db:deploy` (applique les migrations et régénère le client), puis relancez `npm run dev`. |
 | `EADDRINUSE: address already in use :::3000` | Un serveur tourne déjà ; `npm run dev` le détecte et ne le relance pas. Sinon, fermez l'ancien terminal. |
 | Connexion refusée avec les comptes de démonstration | La base a été modifiée : `npm run db:seed` recrée les comptes (et efface les données). |
 | Prisma Studio vide | Démarrez l'API une fois ou lancez `bash .devcontainer/post-start.sh` pour remplir une base vide. |
