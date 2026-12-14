@@ -16,27 +16,30 @@
         <h2 [id]="'team-' + $index" class="team-title">{{ team.name }}</h2>
         <ul class="board-grid mt-4 grid gap-5">
           @for (member of team.members; track member.id) {
-            <li class="card card-hover flex flex-col overflow-hidden p-2.5">
-              @if (member.photo) {
-                <img
-                  class="member-photo"
-                  [src]="member.photo"
-                  [alt]="'Photo de ' + member.name"
-                  loading="lazy"
-                  width="480"
-                  height="480"
-                />
-              } @else {
-                <div
-                  class="member-photo flex items-end p-4"
-                  [class]="gradients[$index % gradients.length]"
-                  aria-hidden="true"
-                >
-                  <span class="font-display text-3xl font-extrabold text-white">{{
-                    initialsOf(member.name)
-                  }}</span>
-                </div>
-              }
+            <li class="member-card card card-hover flex flex-col overflow-hidden p-2.5">
+              <div class="photo-frame">
+                @if (member.photo) {
+                  <img
+                    class="member-photo"
+                    [src]="member.photo"
+                    [alt]="'Photo de ' + member.name"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                  />
+                } @else {
+                  <div
+                    class="member-photo flex items-end p-4"
+                    [class]="gradients[$index % gradients.length]"
+                    aria-hidden="true"
+                  >
+                    <span class="font-display text-3xl font-extrabold text-white">{{
+                      initialsOf(member.name)
+                    }}</span>
+                  </div>
+                }
+                <span class="photo-scan" aria-hidden="true"></span>
+              </div>
               <div class="flex flex-1 flex-col p-3">
                 <p class="member-whoami" aria-hidden="true">sc2:~$ whoami</p>
                 <h3 class="text-xl font-bold">{{ member.name }}</h3>
