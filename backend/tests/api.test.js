@@ -150,7 +150,7 @@ test('adhésion : demande, connexion refusée, validation par le bureau, connexi
     lastName: 'Gharbi',
     email: 'salma.gharbi@supcom.tn',
     password: 'motdepasse1',
-    level: '1re année Tronc commun',
+    level: '1re année',
     poles: ['Cryptographie'],
     motivation: '',
   };
@@ -551,4 +551,37 @@ test('le calendrier peut demander les activités passées', async () => {
   assert.ok(upcoming.every((a) => a.status !== 'past'));
   assert.ok(all.some((a) => a.slug === 'intro-osint' && a.status === 'past'));
   assert.equal(all.length, upcoming.length + 3);
+});
+
+test('le bureau compte douze membres, tous administrateurs du site', async () => {
+  const { data: board } = await call('GET', '/board');
+  assert.equal(board.length, 12);
+  assert.deepEqual(
+    [...new Set(board.map((m) => m.team))],
+    ['Direction', 'Équipe technique', 'Équipe communauté', 'Équipe communication', 'Équipe gestion'],
+  );
+  assert.ok(board.every((m) => /^[a-z]+\.[a-z]+@supcom\.tn$/.test(m.email)));
+  assert.ok(board.every((m) => m.photo.startsWith('/images/bureau/')));
+
+  for (const { email } of board) {
+    const token = await login({ email, password: DEMO.admin.password });
+    assert.ok(token, email);
+    assert.equal((await call('GET', '/admin/overview', { token })).status, 200);
+  }
+});
+
+test('les membres du bureau ne paient pas de cotisation', async () => {
+  const adminToken = await login(DEMO.admin);
+  const { students, stats } = (await call('GET', '/admin/overview', { token: adminToken })).data;
+  const board = (await call('GET', '/board')).data.map((m) => m.email);
+  assert.ok(students.every((s) => !board.includes(s.email)));
+  assert.equal(stats.members, students.length);
+
+  const me = (await call('GET', '/me/dashboard', { token: adminToken })).data;
+  assert.equal(me.payment, null);
+  const refused = await call('PATCH', `/admin/payments/${me.user.id}`, {
+    token: adminToken,
+    body: { status: 'PAID' },
+  });
+  assert.equal(refused.status, 400);
 });

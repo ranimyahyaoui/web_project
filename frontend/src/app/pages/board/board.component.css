@@ -65,6 +65,42 @@
   background-color: var(--surface-2);
   color: var(--faint);
 }
+/* Page Bureau : une section par équipe, une photo carrée par membre. */
+.mt-10 {
+  margin-top: 2.5rem;
+}
+/* Deux colonnes sur téléphone, trois sur tablette, quatre sur ordinateur. */
+.board-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .board-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .board-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.team-title {
+  font-size: 25px;
+  font-weight: 700;
+}
+.member-photo {
+  display: block;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  object-fit: cover;
+  background-color: var(--surface-2);
+}
+.member-whoami {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--green-ink);
+}
 .gradient-a {
   background: linear-gradient(120deg, #0b7a50, #1db980 22%, #2f5fe0 78%, #1b3266);
 }

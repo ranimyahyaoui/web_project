@@ -5,9 +5,10 @@ import { prisma } from '../lib/prisma.js';
 
 export const ACADEMIC_YEAR = '2026-2027';
 export const MEMBERSHIP_FEE = 20;
+// Les membres du bureau sont les administrateurs du site (même mot de passe de démonstration).
 export const DEMO = {
   member: { email: 'yasmine.trabelsi@supcom.tn', password: 'membre123' },
-  admin: { email: 'youssef.ayari@supcom.tn', password: 'admin123' },
+  admin: { email: 'aziz.barhoumi@supcom.tn', password: 'admin123' },
 };
 
 const FIRST = [
@@ -31,53 +32,79 @@ const LAST = [
   'Mabrouk',
   'Jlassi',
 ];
-const LEVELS = [
-  '1re année Tronc commun',
-  '2e année Télécom',
-  '2e année Informatique',
-  '3e année Réseaux',
-  '3e année Télécom',
-];
+// SUP'COM n'a qu'une filière (télécommunications) : seule l'année compte.
+const LEVELS = ['1re année', '2e année', '3e année'];
 const POLES = [
   'Web & pentest',
   'Cryptographie',
   'Forensics & réseau',
   'Reverse & pwn',
 ];
+// Bureau 2026-2027 : noms, rôles et équipes tels que publiés par le club.
 const BOARD = [
-  ['Amine Gharbi', 'Président', 'Représente le club et coordonne le bureau.'],
-  [
-    'Sarra Mejri',
-    'Vice-présidente',
-    'Partenariats et relations avec l’administration.',
-  ],
-  [
-    'Ines Haddad',
-    'Secrétaire générale',
-    'Adhésions, comptes rendus et communication interne.',
-  ],
-  ['Youssef Ayari', 'Trésorier', 'Cotisations, budget et suivi des paiements.'],
-  [
-    'Mehdi Ben Salah',
-    'Responsable web & pentest',
-    'Formations pentest web et environnements d’entraînement.',
-  ],
-  [
-    'Nesrine Jaziri',
-    'Responsable cryptographie',
-    'Ateliers crypto et challenges du CTF.',
-  ],
-  [
-    'Rami Chaabane',
-    'Responsable forensics & réseau',
-    'Ateliers d’analyse réseau et d’investigation numérique.',
-  ],
-  [
-    'Khalil Mansour',
-    'Responsable reverse & pwn',
-    'Bootcamp reverse engineering et exploitation binaire.',
-  ],
+  {
+    first: 'Aziz', last: 'Barhoumi', team: 'Direction', position: 'Président',
+    description: 'Représente le club et coordonne le bureau.',
+  },
+  {
+    first: 'Haythem', last: 'Rekik', team: 'Direction', position: 'Vice-président',
+    description: 'Seconde la présidence et suit les partenariats du club.',
+  },
+  {
+    first: 'Hamza', last: 'Chaabani', team: 'Équipe technique', position: 'Chef de l’équipe technique',
+    description: 'Pilote l’équipe technique : workshops, bootcamps et CTF.',
+  },
+  {
+    first: 'Chayma', last: 'Azzabou', team: 'Équipe technique', position: 'Membre de l’équipe technique',
+    description: 'Prépare et anime les workshops et leurs labs pratiques.',
+  },
+  {
+    first: 'Ranim', last: 'Yahyaoui', team: 'Équipe technique', position: 'Membre de l’équipe technique',
+    description: 'Prépare et anime les workshops et leurs labs pratiques.',
+  },
+  {
+    first: 'Youssef', last: 'Kobbi', team: 'Équipe technique', position: 'Membre de l’équipe technique',
+    description: 'Prépare et anime les workshops et leurs labs pratiques.',
+  },
+  {
+    first: 'Youssef', last: 'Feki', team: 'Équipe communauté', position: 'Responsable design',
+    description: 'Identité visuelle du club, affiches et supports.',
+  },
+  {
+    first: 'Rana', last: 'Ben Salem', team: 'Équipe communauté', position: 'Responsable médias',
+    description: 'Photos, vidéos et réseaux sociaux du club.',
+  },
+  {
+    first: 'Moslem', last: 'Brahem', team: 'Équipe communication', position: 'Responsable ressources humaines',
+    description: 'Accueil des nouveaux membres et suivi de l’équipe.',
+  },
+  {
+    first: 'Mohamed', last: 'Jeljli', team: 'Équipe communication', position: 'Responsable communication',
+    description: 'Annonces, partenaires et relations extérieures.',
+  },
+  {
+    first: 'Aziz', last: 'Jalleli', team: 'Équipe gestion', position: 'Trésorier',
+    description: 'Cotisations, budget et suivi des paiements.',
+  },
+  {
+    first: 'Elyes', last: 'Bouzid', team: 'Équipe gestion', position: 'Secrétaire général',
+    description: 'Adhésions, comptes rendus et organisation interne.',
+  },
 ];
+
+/** "Rana", "Ben Salem" devient "rana.bensalem" (adresses prenom.nom@supcom.tn). */
+const slugName = (first, last, separator) =>
+  [first, last]
+    .map((part) =>
+      part
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replaceAll(' ', ''),
+    )
+    .join(separator);
+const boardEmail = ({ first, last }) => `${slugName(first, last, '.')}@supcom.tn`;
+const boardPhoto = ({ first, last }) => `/images/bureau/${slugName(first, last, '-')}.jpg`;
 
 function addDays(date, days) {
   const result = new Date(date);
@@ -580,25 +607,27 @@ export async function seed(client = prisma) {
         passwordHash: bcrypt.hashSync(DEMO.member.password, 10),
         role: 'MEMBER',
         membershipStatus: 'ACTIVE',
-        level: '2e année Télécom',
+        level: '2e année',
         poles: 'Forensics & réseau, Reverse & pwn',
         memberNumber: 'SC2-0457',
         createdAt: addDays(new Date(), -33),
       },
     });
-    const youssef = await tx.user.create({
-      data: {
-        firstName: 'Youssef',
-        lastName: 'Ayari',
-        email: DEMO.admin.email,
-        passwordHash: bcrypt.hashSync(DEMO.admin.password, 10),
+    // Les douze membres du bureau sont les administrateurs du site.
+    const adminHash = bcrypt.hashSync(DEMO.admin.password, 10);
+    await tx.user.createMany({
+      data: BOARD.map((member, index) => ({
+        firstName: member.first,
+        lastName: member.last,
+        email: boardEmail(member),
+        passwordHash: adminHash,
         role: 'ADMIN',
         membershipStatus: 'ACTIVE',
-        level: '3e année Télécom',
-        poles: 'Web & pentest',
-        memberNumber: 'SC2-0102',
+        level: 'Bureau 2026-2027',
+        poles: member.team,
+        memberNumber: `SC2-${String(101 + index).padStart(4, '0')}`,
         createdAt: addDays(new Date(), -60),
-      },
+      })),
     });
 
     await tx.user.createMany({
@@ -613,7 +642,7 @@ export async function seed(client = prisma) {
         passwordHash: sharedHash,
         role: 'MEMBER',
         membershipStatus: 'PENDING',
-        level: index === 1 ? '2e année Informatique' : '1re année Tronc commun',
+        level: index === 1 ? '2e année' : '1re année',
         poles: POLES[index],
         motivation:
           'Je souhaite progresser en pratiquant avec d’autres étudiants.',
@@ -632,20 +661,13 @@ export async function seed(client = prisma) {
             ? 'PENDING'
             : 'PAID',
     }));
-    paymentData.push(
-      {
-        userId: yasmine.id,
-        academicYear: ACADEMIC_YEAR,
-        amount: MEMBERSHIP_FEE,
-        status: 'PAID',
-      },
-      {
-        userId: youssef.id,
-        academicYear: ACADEMIC_YEAR,
-        amount: MEMBERSHIP_FEE,
-        status: 'PAID',
-      },
-    );
+    // Les membres du bureau ne paient pas de cotisation : aucune ligne pour eux.
+    paymentData.push({
+      userId: yasmine.id,
+      academicYear: ACADEMIC_YEAR,
+      amount: MEMBERSHIP_FEE,
+      status: 'PAID',
+    });
     await tx.payment.createMany({ data: paymentData });
 
     const activities = getActivities(base);
@@ -697,11 +719,13 @@ export async function seed(client = prisma) {
     await tx.registration.createMany({ data: registrations });
 
     await tx.boardMember.createMany({
-      data: BOARD.map(([name, position, description], sortOrder) => ({
-        name,
-        position,
-        description,
-        email: name.toLowerCase().replaceAll(' ', '.') + '@supcom.tn',
+      data: BOARD.map((member, sortOrder) => ({
+        name: `${member.first} ${member.last}`,
+        position: member.position,
+        team: member.team,
+        description: member.description,
+        email: boardEmail(member),
+        photo: boardPhoto(member),
         sortOrder,
       })),
     });

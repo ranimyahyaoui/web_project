@@ -17,8 +17,9 @@ function calculateFillRate(activities) {
 export const overview = async (_req, res, next) => {
   try {
     const [students, requests, allActivities] = await Promise.all([
+      // Les membres du bureau ne paient pas de cotisation : seuls les membres sont suivis ici.
       prisma.user.findMany({
-        where: { membershipStatus: 'ACTIVE' },
+        where: { membershipStatus: 'ACTIVE', role: 'MEMBER' },
         select: {
           id: true,
           firstName: true,
@@ -165,9 +166,14 @@ export const setPayment = async (req, res, next) => {
     const userId = Number(req.params.userId);
     const user = await prisma.user.findFirst({
       where: { id: userId, membershipStatus: 'ACTIVE' },
-      select: { id: true },
+      select: { id: true, role: true },
     });
     if (!user) return res.status(404).json({ error: 'Membre introuvable.' });
+    if (user.role === 'ADMIN') {
+      return res
+        .status(400)
+        .json({ error: 'Les membres du bureau ne paient pas de cotisation.' });
+    }
 
     await prisma.payment.upsert({
       where: {

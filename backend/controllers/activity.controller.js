@@ -95,6 +95,8 @@ export const board = async (_req, res, next) => {
         position: true,
         description: true,
         email: true,
+        team: true,
+        photo: true,
       },
       orderBy: { sortOrder: 'asc' },
     });

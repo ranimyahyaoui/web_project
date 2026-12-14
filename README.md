@@ -50,7 +50,27 @@ Comptes de démonstration :
 | Rôle | Adresse | Mot de passe |
 | --- | --- | --- |
 | Membre | `yasmine.trabelsi@supcom.tn` | `membre123` |
-| Administrateur | `youssef.ayari@supcom.tn` | `admin123` |
+| Administrateur | `ranim.yahyaoui@supcom.tn` | `admin123` |
+
+Les administrateurs du site sont les membres du bureau 2026-2027. Leur adresse suit le format
+`prenom.nom@supcom.tn`, et le mot de passe de démonstration est `admin123` pour tous :
+
+| Équipe | Rôle | Nom | Adresse |
+| --- | --- | --- | --- |
+| Direction | Président | Aziz Barhoumi | `aziz.barhoumi@supcom.tn` |
+| Direction | Vice-président | Haythem Rekik | `haythem.rekik@supcom.tn` |
+| Équipe technique | Chef de l’équipe technique | Hamza Chaabani | `hamza.chaabani@supcom.tn` |
+| Équipe technique | Membre de l’équipe technique | Chayma Azzabou | `chayma.azzabou@supcom.tn` |
+| Équipe technique | Membre de l’équipe technique | Ranim Yahyaoui | `ranim.yahyaoui@supcom.tn` |
+| Équipe technique | Membre de l’équipe technique | Youssef Kobbi | `youssef.kobbi@supcom.tn` |
+| Équipe communauté | Responsable design | Youssef Feki | `youssef.feki@supcom.tn` |
+| Équipe communauté | Responsable médias | Rana Ben Salem | `rana.bensalem@supcom.tn` |
+| Équipe communication | Responsable ressources humaines | Moslem Brahem | `moslem.brahem@supcom.tn` |
+| Équipe communication | Responsable communication | Mohamed Jeljli | `mohamed.jeljli@supcom.tn` |
+| Équipe gestion | Trésorier | Aziz Jalleli | `aziz.jalleli@supcom.tn` |
+| Équipe gestion | Secrétaire général | Elyes Bouzid | `elyes.bouzid@supcom.tn` |
+
+Les photos du bureau se trouvent dans `frontend/public/images/bureau/`.
 
 ## Structure
 
