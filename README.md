@@ -50,6 +50,7 @@ Comptes de démonstration :
 | Rôle | Adresse | Mot de passe |
 | --- | --- | --- |
 | Membre | `yasmine.trabelsi@supcom.tn` | `membre123` |
+| Administrateur | `ranim.yahyaoui@supcom.tn` | `admin123` |
 
 Les administrateurs du site sont les membres du bureau 2026-2027. Leur adresse suit le format
 `prenom.nom@supcom.tn`, et le mot de passe de démonstration est `admin123` pour tous :
