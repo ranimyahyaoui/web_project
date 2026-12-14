@@ -17,12 +17,41 @@
   font-size: 25px;
   font-weight: 700;
 }
-/* Photo carrée dans un cadre : viseur aux quatre coins et balayage au survol. */
+/* Photo carrée dans un cadre : au survol, bordure lumineuse qui tourne et viseur aux coins. */
+@property --frame-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
 .photo-frame {
   position: relative;
   overflow: hidden;
-  border-radius: 14px;
+  padding: 3px;
+  border-radius: 15px;
   isolation: isolate;
+  background: transparent;
+  transition: box-shadow 0.3s;
+}
+.photo-inner {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.member-card:hover .photo-frame {
+  background: conic-gradient(
+    from var(--frame-angle),
+    transparent 0deg 140deg,
+    #1db980 220deg,
+    #5ff0b5 285deg,
+    #7fa2ff 330deg,
+    transparent 360deg
+  );
+  box-shadow: 0 0 30px -4px rgb(29 185 128 / 0.55);
+  animation: frame-spin 2.6s linear infinite;
+}
+@keyframes frame-spin {
+  to {
+    --frame-angle: 360deg;
+  }
 }
 .member-photo {
   display: block;
@@ -40,12 +69,12 @@
 .photo-frame::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 3px;
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(180deg, transparent 62%, rgb(5 11 24 / 0.35));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
-  border-radius: inherit;
+  border-radius: 12px;
   transition: box-shadow 0.3s;
 }
 /* Viseur : quatre coins verts dessinés avec des dégradés. */
@@ -73,24 +102,6 @@
     opacity 0.3s,
     transform 0.4s var(--ease-out);
 }
-/* Ligne de balayage qui descend une fois sur la photo. */
-.photo-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  z-index: 2;
-  height: 38%;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgb(29 185 128 / 0.22) 85%,
-    rgb(61 220 156 / 0.85)
-  );
-  transform: translateY(-110%);
-  opacity: 0;
-}
 .member-card:hover .member-photo {
   transform: scale(1.06);
   filter: brightness(1.06) saturate(1.08);
@@ -102,22 +113,6 @@
   opacity: 1;
   transform: scale(1);
 }
-.member-card:hover .photo-scan {
-  animation: photo-scan 1.1s var(--ease-out) forwards;
-}
-@keyframes photo-scan {
-  0% {
-    transform: translateY(-110%);
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(280%);
-    opacity: 0;
-  }
-}
 /* Le prompt « whoami » s'allume avec la carte. */
 .member-card:hover .member-whoami {
   text-shadow: 0 0 10px rgb(29 185 128 / 0.6);
@@ -126,8 +121,8 @@
   .member-card:hover .member-photo {
     transform: none;
   }
-  .photo-scan {
-    display: none;
+  .member-card:hover .photo-frame {
+    animation: none;
   }
 }
 .member-whoami {
