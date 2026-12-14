@@ -53,7 +53,6 @@ export function createApp() {
     res.set('Cache-Control', 'no-cache');
     res.sendFile(join(frontendDirectory, 'index.html'));
   };
-  app.get('/', sendIndex);
   app.get('*', sendIndex);
   app.use((error, _req, res, _next) => {
     if (error.type === 'entity.parse.failed') {

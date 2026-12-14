@@ -17,7 +17,7 @@ import { IconComponent } from './icon.component';
       <input
         #field
         type="search"
-        placeholder="Rechercher une activité…"
+        placeholder="Rechercher…"
         aria-label="Rechercher une activité"
         class="w-full border-0 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
       />

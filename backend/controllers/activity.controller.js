@@ -1,11 +1,6 @@
 import { findActivity, listActivities } from '../lib/activities.js';
 import { prisma } from '../lib/prisma.js';
-
-const normalize = (text) =>
-  text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+import { normalize } from '../lib/text.js';
 
 export const stats = async (_req, res, next) => {
   try {

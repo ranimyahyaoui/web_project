@@ -72,7 +72,7 @@ export const toTimeInput = (time: string) => time.replace('h', ':');
 export const fromTimeInput = (time: string) => time.replace(':', 'h');
 
 export const TYPE_LABELS: Record<'workshop' | 'bootcamp' | 'formation' | 'evenement', string> = {
-  workshop: 'Workshop',
+  workshop: 'Atelier',
   bootcamp: 'Bootcamp',
   formation: 'Formation',
   evenement: 'Événement',

@@ -10,7 +10,6 @@ import { FieldErrorComponent } from '../../components/states.component';
 
 @Component({
   selector: 'app-contact',
-  styleUrl: './contact.component.css',
   imports: [ReactiveFormsModule, BreadcrumbComponent, IconComponent, FieldErrorComponent],
   templateUrl: './contact.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

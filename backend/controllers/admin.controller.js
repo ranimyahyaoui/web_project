@@ -1,8 +1,7 @@
 import { findActivity, listActivities } from '../lib/activities.js';
+import { ACADEMIC_YEAR, MEMBERSHIP_FEE } from '../lib/membership.js';
 import { prisma } from '../lib/prisma.js';
-
-const ACADEMIC_YEAR = '2026-2027';
-const MEMBERSHIP_FEE = 20;
+import { normalize } from '../lib/text.js';
 
 function calculateFillRate(activities) {
   if (activities.length === 0) return 0;
@@ -198,10 +197,7 @@ export const setPayment = async (req, res, next) => {
 // événements du calendrier).
 
 const slugify = (text) =>
-  text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+  normalize(text)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'activite';

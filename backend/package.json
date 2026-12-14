@@ -5,14 +5,16 @@
   "description": "API REST de SC2 Connect (Express + Prisma)",
   "type": "module",
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "node --watch server.js",
     "start": "node server.js",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "seed": "node prisma/seed.js",
-    "test": "node scripts/test.js"
+    "test": "node scripts/test.js",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio --port 5555 --browser none"
   },
-  "postinstall": "prisma generate",
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.1",

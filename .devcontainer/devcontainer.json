@@ -1,0 +1,71 @@
+{
+  // Environnement de développement complet pour GitHub Codespaces :
+  // Node.js 22, base SQLite (fichier dans le dépôt, donc conservée entre les redémarrages),
+  // API Express, interface Angular et Prisma Studio pour gérer les données.
+  "name": "SC2 Connect",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb"
+  },
+
+  // Installation des dépendances, création du .env et de la base (une seule fois).
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  // À chaque démarrage : applique les nouvelles migrations éventuelles.
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+
+  "forwardPorts": [4200, 3000, 5555],
+  "portsAttributes": {
+    "4200": {
+      "label": "Site SC2 Connect",
+      "onAutoForward": "openBrowser"
+    },
+    "3000": {
+      "label": "API Express",
+      "onAutoForward": "silent"
+    },
+    "5555": {
+      "label": "Base de données (Prisma Studio)",
+      "onAutoForward": "notify"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  },
+
+  "containerEnv": {
+    "NG_CLI_ANALYTICS": "false",
+    "PRISMA_HIDE_UPDATE_MESSAGE": "1"
+  },
+
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    },
+    "vscode": {
+      "extensions": [
+        "Prisma.prisma",
+        "angular.ng-template",
+        "esbenp.prettier-vscode",
+        "qwtel.sqlite-viewer",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-sqlite"
+      ],
+      "settings": {
+        // Démarre l'application automatiquement à l'ouverture (tâche « SC2 : démarrer »).
+        "task.allowAutomaticTasks": "on",
+        "editor.formatOnSave": false,
+        "files.eol": "\n",
+        "sqltools.useNodeRuntime": true,
+        "sqltools.connections": [
+          {
+            "name": "SC2 Connect (dev.db)",
+            "driver": "SQLite",
+            "database": "${workspaceFolder}/backend/prisma/dev.db",
+            "previewLimit": 100
+          }
+        ]
+      }
+    }
+  }
+}

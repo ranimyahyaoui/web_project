@@ -7,11 +7,19 @@ import { initials } from '../../core/format';
 import { IconComponent } from '../icon.component';
 import { LogoComponent } from '../logo.component';
 import { SearchBoxComponent } from '../search-box.component';
+import { ThemeToggleComponent } from '../theme-toggle.component';
 
 /** En-tête public : menu, recherche, connexion. Le menu se replie sous 1101 px. */
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, IconComponent, LogoComponent, SearchBoxComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    IconComponent,
+    LogoComponent,
+    SearchBoxComponent,
+    ThemeToggleComponent,
+  ],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

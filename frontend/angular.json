@@ -51,7 +51,8 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/styles/shared.css"
             ]
           },
           "configurations": {
@@ -90,7 +91,10 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json",
+            "allowedHosts": [
+              ".app.github.dev"
+            ]
           }
         }
       }

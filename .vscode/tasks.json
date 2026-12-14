@@ -1,0 +1,31 @@
+{
+  // Tâches de l'espace de travail. « SC2 : démarrer » se lance seule à l'ouverture du
+  // Codespace (réglage task.allowAutomaticTasks dans .devcontainer/devcontainer.json).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SC2 : démarrer",
+      "detail": "API (3000), interface (4200) et Prisma Studio (5555)",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "sc2" },
+      "problemMatcher": []
+    },
+    {
+      "label": "SC2 : tests de l'API",
+      "type": "shell",
+      "command": "npm test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "SC2 : réinitialiser les données de démonstration",
+      "detail": "Efface toutes les données puis recrée le jeu de démonstration",
+      "type": "shell",
+      "command": "npm run db:seed",
+      "problemMatcher": []
+    }
+  ]
+}

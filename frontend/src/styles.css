@@ -1,140 +1,29 @@
 /* Polices latin uniquement : évite de charger les jeux étendus inutilisés. */
 @font-face {
-  font-family: "Onest Variable";
+  font-family: 'Onest Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2")
-    format("woff2-variations");
+  src: url('../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2')
+    format('woff2-variations');
 }
 @font-face {
-  font-family: "Bricolage Grotesque Variable";
+  font-family: 'Bricolage Grotesque Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url("../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
-    format("woff2-variations");
+  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2')
+    format('woff2-variations');
 }
 
-/* CSS autonome : reset navigateur et styles de base du site. */
-*,
-:after,
-:before {
-  --tw-border-spacing-x: 0;
-  --tw-border-spacing-y: 0;
-  --tw-translate-x: 0;
-  --tw-translate-y: 0;
-  --tw-rotate: 0;
-  --tw-skew-x: 0;
-  --tw-skew-y: 0;
-  --tw-scale-x: 1;
-  --tw-scale-y: 1;
-  --tw-pan-x: ;
-  --tw-pan-y: ;
-  --tw-pinch-zoom: ;
-  --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position: ;
-  --tw-gradient-via-position: ;
-  --tw-gradient-to-position: ;
-  --tw-ordinal: ;
-  --tw-slashed-zero: ;
-  --tw-numeric-figure: ;
-  --tw-numeric-spacing: ;
-  --tw-numeric-fraction: ;
-  --tw-ring-inset: ;
-  --tw-ring-offset-width: 0px;
-  --tw-ring-offset-color: #fff;
-  --tw-ring-color: rgba(59, 130, 246, 0.5);
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-blur: ;
-  --tw-brightness: ;
-  --tw-contrast: ;
-  --tw-grayscale: ;
-  --tw-hue-rotate: ;
-  --tw-invert: ;
-  --tw-saturate: ;
-  --tw-sepia: ;
-  --tw-drop-shadow: ;
-  --tw-backdrop-blur: ;
-  --tw-backdrop-brightness: ;
-  --tw-backdrop-contrast: ;
-  --tw-backdrop-grayscale: ;
-  --tw-backdrop-hue-rotate: ;
-  --tw-backdrop-invert: ;
-  --tw-backdrop-opacity: ;
-  --tw-backdrop-saturate: ;
-  --tw-backdrop-sepia: ;
-  --tw-contain-size: ;
-  --tw-contain-layout: ;
-  --tw-contain-paint: ;
-  --tw-contain-style: ;
-}
-::backdrop {
-  --tw-border-spacing-x: 0;
-  --tw-border-spacing-y: 0;
-  --tw-translate-x: 0;
-  --tw-translate-y: 0;
-  --tw-rotate: 0;
-  --tw-skew-x: 0;
-  --tw-skew-y: 0;
-  --tw-scale-x: 1;
-  --tw-scale-y: 1;
-  --tw-pan-x: ;
-  --tw-pan-y: ;
-  --tw-pinch-zoom: ;
-  --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position: ;
-  --tw-gradient-via-position: ;
-  --tw-gradient-to-position: ;
-  --tw-ordinal: ;
-  --tw-slashed-zero: ;
-  --tw-numeric-figure: ;
-  --tw-numeric-spacing: ;
-  --tw-numeric-fraction: ;
-  --tw-ring-inset: ;
-  --tw-ring-offset-width: 0px;
-  --tw-ring-offset-color: #fff;
-  --tw-ring-color: rgba(59, 130, 246, 0.5);
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-blur: ;
-  --tw-brightness: ;
-  --tw-contrast: ;
-  --tw-grayscale: ;
-  --tw-hue-rotate: ;
-  --tw-invert: ;
-  --tw-saturate: ;
-  --tw-sepia: ;
-  --tw-drop-shadow: ;
-  --tw-backdrop-blur: ;
-  --tw-backdrop-brightness: ;
-  --tw-backdrop-contrast: ;
-  --tw-backdrop-grayscale: ;
-  --tw-backdrop-hue-rotate: ;
-  --tw-backdrop-invert: ;
-  --tw-backdrop-opacity: ;
-  --tw-backdrop-saturate: ;
-  --tw-backdrop-sepia: ;
-  --tw-contain-size: ;
-  --tw-contain-layout: ;
-  --tw-contain-paint: ;
-  --tw-contain-style: ;
-}
-/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
+/* ==========================================================================
+   Reset navigateur (dérivé de Preflight, MIT)
+   ========================================================================== */
 *,
 :after,
 :before {
   box-sizing: border-box;
   border: 0 solid #e5e7eb;
-}
-:after,
-:before {
-  --tw-content: '';
 }
 :host,
 html {
@@ -347,120 +236,17 @@ video {
 [hidden]:where(:not([hidden='until-found'])) {
   display: none;
 }
-body {
-  background-color: var(--paper);
-  font-family:
-    Onest Variable,
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    sans-serif;
-  color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-size: 16px;
-  line-height: 1.55;
-}
-h1,
-h2,
-h3,
-h4 {
-  font-family:
-    Bricolage Grotesque Variable,
-    Onest Variable,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-:focus-visible {
-  outline: 3px solid var(--green);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-/* Sauts vers une section (#archives…) : défilement doux, sans passer sous l'en-tête fixe.
-   Le retour en haut lors d'un changement de page reste instantané (géré par le routeur). */
-html {
-  scroll-behavior: smooth;
-}
-[id] {
-  scroll-margin-top: 6rem;
-}
-/* Changement de page : l'ancienne page s'efface pendant que la nouvelle monte légèrement. */
-::view-transition-old(root) {
-  animation: page-out 160ms ease-in both;
-}
-::view-transition-new(root) {
-  animation: page-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-::view-transition-group(site-header),
-::view-transition-old(site-header),
-::view-transition-new(site-header) {
-  animation: none;
-}
-@keyframes page-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  :after,
-  :before {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  html {
-    scroll-behavior: auto;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-}
-/* Composants communs : mise en page, boutons, cartes, formulaires et badges. */
-.btn svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
-}
-.badge svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-textarea.field-input {
-  height: auto;
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem;
-}
-/* Classes utilitaires conservées pour les gabarits Angular existants. */
-.block {
-  display: block;
-}
-.h-full {
-  height: 100%;
-}
-.min-w-0 {
-  min-width: 0;
-}
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-.capitalize {
-  text-transform: capitalize;
-}
-/* Jetons de couleur du thème et variante sombre. */
+
+/* ==========================================================================
+   Jetons du thème
+   Sombre par défaut (attribut data-theme posé par index.html), clair sur demande.
+   ========================================================================== */
 :root {
+  --font-sans: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Onest Variable', system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
   --night: #0c1a36;
   --night-2: #132650;
   --green: #1db980;
@@ -487,35 +273,99 @@ textarea.field-input {
   --hero-ink: #f5f7f2;
   --hero-muted: #afc0d6;
   --notch: var(--paper);
+  --grid-line: rgb(12 26 54 / 0.05);
+  --glow: rgb(29 185 128 / 0.35);
   --shadow: 0 1px 0 rgba(12, 26, 54, 0.04), 0 10px 28px -16px rgba(12, 26, 54, 0.28);
   --shadow-lg: 0 2px 0 rgba(12, 26, 54, 0.05), 0 30px 60px -28px rgba(12, 26, 54, 0.45);
+  --shadow-hover: 0 1px 0 rgba(12, 26, 54, 0.04), 0 22px 44px -24px rgba(12, 26, 54, 0.4);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #08132a;
-    --surface: #0f2145;
-    --surface-2: #16295a;
-    --line: #22385f;
-    --line-2: #2e4776;
-    --ink: #eaf0f7;
-    --muted: #afc0d6;
-    --faint: #7d8aa0;
-    --green-ink: #4fd9a2;
-    --green-tint: #103b3a;
-    --blue: #8eadff;
-    --blue-tint: #1a2f66;
-    --violet: #b4a3ff;
-    --violet-tint: #2a2463;
-    --amber-ink: #f5c55c;
-    --amber-tint: #3a2e14;
-    --red: #ff8a80;
-    --red-tint: #3d1c26;
-    --hero-bg: #060e20;
-    --shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 10px 28px -16px rgba(0, 0, 0, 0.6);
-    --shadow-lg: 0 2px 0 rgba(0, 0, 0, 0.2), 0 30px 60px -28px rgba(0, 0, 0, 0.7);
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  --night: #0a1630;
+  --night-2: #12244a;
+  --paper: #050b18;
+  --surface: #0b1730;
+  --surface-2: #112142;
+  --line: #1c2d4f;
+  --line-2: #2a4170;
+  --ink: #e8eef7;
+  --muted: #a6b5cc;
+  --faint: #73839d;
+  --green-ink: #3ddc9c;
+  --green-tint: #0c2f2b;
+  --blue: #8eadff;
+  --blue-tint: #172b5c;
+  --violet: #b4a3ff;
+  --violet-tint: #261f5a;
+  --amber-ink: #f5c55c;
+  --amber-tint: #33290f;
+  --red: #ff8a80;
+  --red-tint: #3a1a24;
+  --hero-bg: #030812;
+  --grid-line: rgb(142 173 255 / 0.055);
+  --glow: rgb(29 185 128 / 0.45);
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 12px 30px -18px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 2px 0 rgba(0, 0, 0, 0.25), 0 30px 60px -28px rgba(0, 0, 0, 0.85);
+  --shadow-hover:
+    0 1px 0 rgba(0, 0, 0, 0.25), 0 24px 48px -26px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgb(29 185 128 / 0.08);
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+body {
+  background-color: var(--paper);
+  font-family: var(--font-sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 16px;
+  line-height: 1.55;
+}
+/* Quadrillage technique discret derrière tout le site, estompé vers le bas. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 80%);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+::selection {
+  background: color-mix(in srgb, var(--green) 35%, transparent);
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+html {
+  scrollbar-color: var(--line-2) transparent;
+}
+/* Sauts vers une section (#archives…) : défilement doux, sans passer sous l'en-tête fixe.
+   Le retour en haut lors d'un changement de page reste instantané (géré par le routeur). */
+html {
+  scroll-behavior: smooth;
+}
+[id] {
+  scroll-margin-top: 6rem;
 }
 /* Alignement des icônes Angular avec le texte. */
 app-icon,
@@ -523,7 +373,209 @@ lucide-icon {
   display: inline-flex;
   flex: none;
 }
-/* États interactifs et règles responsive. */
+
+/* Changement de page : l'ancienne page s'efface pendant que la nouvelle monte légèrement. */
+::view-transition-old(root) {
+  animation: page-out 160ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 260ms var(--ease-out) both;
+}
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ==========================================================================
+   Identité cyber : bandeaux sombres, étiquettes « terminal », texte lumineux
+   ========================================================================== */
+/* Bandeau sombre (accueil, connexion) : halos de couleur et quadrillage. */
+.bg-hero {
+  background-image:
+    radial-gradient(55% 70% at 88% 8%, rgb(29 185 128 / 0.2), transparent 62%),
+    radial-gradient(45% 60% at 0% 100%, rgb(47 95 224 / 0.22), transparent 64%),
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    44px 44px,
+    44px 44px;
+}
+/* Ligne de balayage façon radar, très lente. */
+.bg-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 140px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(29 185 128 / 0.07) 85%,
+    rgb(29 185 128 / 0.22)
+  );
+  border-bottom: 1px solid rgb(29 185 128 / 0.25);
+  opacity: 0.6;
+  animation: hero-scan 9s linear infinite;
+}
+@keyframes hero-scan {
+  from {
+    transform: translateY(-140px);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+/* Même quadrillage pour les autres surfaces sombres (pied de page, barre latérale). */
+.cyber-grid {
+  background-image:
+    radial-gradient(60% 90% at 100% 0%, rgb(29 185 128 / 0.1), transparent 60%),
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    44px 44px,
+    44px 44px;
+}
+/* Petite étiquette au-dessus d'un titre : « // à venir ». */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+}
+.eyebrow::before {
+  content: '//';
+  color: var(--faint);
+}
+/* Pastille d'état avec un point qui pulse. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.7rem;
+  border: 1px solid rgb(29 185 128 / 0.35);
+  border-radius: 999px;
+  background: rgb(29 185 128 / 0.08);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: #9ff0cc;
+}
+.status-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgb(29 185 128 / 0.6);
+  animation: pulse-dot 2.2s ease-out infinite;
+}
+@keyframes pulse-dot {
+  70% {
+    box-shadow: 0 0 0 8px rgb(29 185 128 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(29 185 128 / 0);
+  }
+}
+/* En thème sombre, les pastilles bleu nuit posées sur une carte prennent une teinte verte
+   pour rester visibles (icônes des pôles, numéros d'étapes, initiales…). */
+:root[data-theme='dark'] .card .bg-night,
+:root[data-theme='dark'] .rounded-full.bg-night {
+  background-color: var(--green-tint);
+  box-shadow: inset 0 0 0 1px rgb(29 185 128 / 0.28);
+}
+/* Mot mis en valeur dans un titre sombre. */
+.text-glow {
+  background: linear-gradient(100deg, #5ff0b5, #1db980 45%, #7fa2ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  :after,
+  :before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .bg-hero::after {
+    display: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Utilitaires globaux
+   Les classes à valeurs entre crochets restent ici pour éviter les problèmes
+   d'encapsulation Angular.
+   ========================================================================== */
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.badge svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+textarea.field-input {
+  height: auto;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+.block {
+  display: block;
+}
+.h-full {
+  height: 100%;
+}
+.min-w-0 {
+  min-width: 0;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.capitalize {
+  text-transform: capitalize;
+}
 @media (min-width: 1101px) {
   .lg\:grid-cols-\[250px_minmax\(0\2c 1fr\)\] {
     grid-template-columns: 250px minmax(0, 1fr) !important;
@@ -532,7 +584,6 @@ lucide-icon {
     grid-template-columns: 360px minmax(0, 1fr) !important;
   }
 }
-/* Ces classes restent globales pour éviter les problèmes d'encapsulation Angular. */
 .gap-\[7px\] {
   gap: 7px !important;
 }
@@ -553,19 +604,16 @@ lucide-icon {
   line-height: 1.18 !important;
 }
 .text-\[\#AFC0D6\] {
-  --tw-text-opacity: 1 !important;
-  color: rgb(175 192 214 / var(--tw-text-opacity, 1)) !important;
+  color: #afc0d6 !important;
 }
 .text-\[\#F5F7F2\] {
-  --tw-text-opacity: 1 !important;
-  color: rgb(245 247 242 / var(--tw-text-opacity, 1)) !important;
+  color: #f5f7f2 !important;
 }
 .max-w-\[32ch\] {
   max-width: 32ch !important;
 }
 .hover\:text-\[\#F5F7F2\]:hover {
-  --tw-text-opacity: 1 !important;
-  color: rgb(245 247 242 / var(--tw-text-opacity, 1)) !important;
+  color: #f5f7f2 !important;
 }
 @media (min-width: 1101px) {
   .lg\:grid-cols-\[1\.4fr_1fr_1fr_1fr_1\.2fr\] {
@@ -613,8 +661,7 @@ lucide-icon {
   }
 }
 .focus\:text-\[\#F5F7F2\]:focus {
-  --tw-text-opacity: 1 !important;
-  color: rgb(245 247 242 / var(--tw-text-opacity, 1)) !important;
+  color: #f5f7f2 !important;
 }
 .h-\[7px\] {
   height: 7px !important;
@@ -622,21 +669,11 @@ lucide-icon {
 .w-\[150px\] {
   width: 150px !important;
 }
-.max-w-\[150px\] {
-  max-width: 150px !important;
-}
-.gap-\[3px\] {
-  gap: 3px !important;
-}
-.rounded-\[3px\] {
-  border-radius: 3px !important;
-}
 .text-\[15px\] {
   font-size: 15px !important;
 }
 .text-\[\#FF8A80\] {
-  --tw-text-opacity: 1 !important;
-  color: rgb(255 138 128 / var(--tw-text-opacity, 1)) !important;
+  color: #ff8a80 !important;
 }
 .max-w-\[60ch\] {
   max-width: 60ch !important;
@@ -697,9 +734,6 @@ lucide-icon {
 .rounded-\[10px\] {
   border-radius: 10px !important;
 }
-.rounded-\[14px\] {
-  border-radius: 14px !important;
-}
 .text-\[10px\] {
   font-size: 10px !important;
 }
@@ -727,8 +761,7 @@ lucide-icon {
   line-height: 1.02 !important;
 }
 .text-\[\#0C1A36\] {
-  --tw-text-opacity: 1 !important;
-  color: rgb(12 26 54 / var(--tw-text-opacity, 1)) !important;
+  color: #0c1a36 !important;
 }
 @media (min-width: 641px) {
   .md\:text-\[19px\] {

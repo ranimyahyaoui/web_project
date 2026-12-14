@@ -13,7 +13,7 @@ export interface Crumb {
   styleUrl: './breadcrumb.component.css',
   imports: [RouterLink, IconComponent],
   template: `
-    <nav aria-label="Fil d’Ariane" class="mb-5 text-sm text-muted">
+    <nav aria-label="Fil d’Ariane" class="crumbs mb-5 text-sm text-muted">
       <ol class="flex flex-wrap items-center gap-1.5">
         <li><a routerLink="/" class="hover:text-ink">Accueil</a></li>
         @for (item of items(); track item.label) {

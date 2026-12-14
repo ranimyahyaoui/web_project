@@ -13,6 +13,8 @@
         [attr.y2]="nodes[edge[1]][1]"
         stroke="#2E4776"
         stroke-width="1.5"
+        class="net-edge"
+        [style.animation-delay.s]="$index * -0.7"
       />
     }
     @for (node of nodes; track $index) {
@@ -21,20 +23,22 @@
         [attr.cy]="node[1]"
         [attr.r]="$index % 4 === 1 ? 6 : 4"
         [attr.fill]="$index % 4 === 1 ? '#1DB980' : '#2E4776'"
+        [class.net-node-hot]="$index % 4 === 1"
       />
     }
   </svg>
 
   <div class="wrap relative grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_.95fr] lg:py-24">
     <div>
+      <p class="status-pill mb-6">Club de cybersécurité · SUP’COM</p>
       <h1
         class="text-[39px] font-extrabold leading-[1.02] tracking-tight md:text-[61px]"
         style="text-wrap: balance"
       >
-        Apprendre la cybersécurité en la pratiquant, ensemble.
+        Apprendre la <span class="text-glow">cybersécurité</span> en la pratiquant, ensemble.
       </h1>
       <p class="mt-5 max-w-[44ch] text-[17px] text-hero-muted md:text-[19px]">
-        Workshops, bootcamps, formations et CTF organisés par les étudiants du club SC2. Réservez
+        Ateliers, bootcamps, formations et CTF organisés par les étudiants du club SC2. Réservez
         votre place, retrouvez vos ressources et suivez la vie du club au même endroit.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
@@ -59,22 +63,22 @@
 
     <div class="home-featured-slot">
       @if (featured(); as activity) {
-      <div class="relative mx-auto w-full max-w-[430px] lg:-rotate-2">
-        <div
-          class="absolute inset-0 hidden -translate-y-8 translate-x-8 rotate-6 rounded-l border border-white/10 bg-white/5 lg:block"
-          aria-hidden="true"
-        ></div>
-        <p
-          class="relative z-10 -mb-3 ml-4 inline-block -rotate-3 rounded-full bg-green px-3 py-1.5 text-[13px] font-bold text-[#0C1A36]"
-        >
-          Prochaine activité
-        </p>
-        <app-activity-card
-          [activity]="activity"
-          [headingLevel]="2"
-          class="relative rounded-l shadow-lift"
-        />
-      </div>
+        <div class="relative mx-auto w-full max-w-[430px] featured-tilt">
+          <div
+            class="featured-backdrop absolute inset-0 hidden rounded-l border border-white/10 bg-white/5 lg:block"
+            aria-hidden="true"
+          ></div>
+          <p
+            class="featured-label relative z-10 -mb-3 ml-4 inline-block rounded-full bg-green px-3 py-1.5 text-[13px] font-bold text-[#0C1A36]"
+          >
+            Prochaine activité
+          </p>
+          <app-activity-card
+            [activity]="activity"
+            [headingLevel]="2"
+            class="relative rounded-l shadow-lift"
+          />
+        </div>
       }
     </div>
   </div>
@@ -83,6 +87,7 @@
 <section class="wrap pt-16 md:pt-20" aria-labelledby="prochaines">
   <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
+      <p class="eyebrow">À venir</p>
       <h2 id="prochaines" class="text-[31px] font-bold md:text-[39px]">Prochaines activités</h2>
       <p class="mt-2 max-w-[60ch] text-muted">
         Les places sont limitées : réservez dès maintenant, l’inscription prend moins d’une minute.
@@ -109,14 +114,15 @@
 </section>
 
 <section class="wrap pt-16 md:pt-20">
+  <p class="eyebrow">Domaines</p>
   <h2 class="text-[31px] font-bold md:text-[39px]">Quatre pôles, un même club</h2>
   <p class="mb-8 mt-2 max-w-[60ch] text-muted">
     Chaque pôle propose des ateliers pratiques, des formations suivies et des projets en équipe.
   </p>
   <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
     @for (pole of poles; track pole.name) {
-      <li class="card p-6">
-        <span class="grid h-11 w-11 place-items-center rounded-m bg-night text-green"
+      <li class="card card-hover pole-card p-6">
+        <span class="pole-icon grid h-11 w-11 place-items-center rounded-m bg-night text-green"
           ><app-icon [name]="pole.icon" [size]="20"
         /></span>
         <h3 class="mt-4 text-xl font-bold">{{ pole.name }}</h3>
@@ -135,6 +141,7 @@
 
 <section class="wrap grid gap-10 pt-16 md:pt-20 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
   <div>
+    <p class="eyebrow">Adhésion</p>
     <h2 class="text-[31px] font-bold md:text-[39px]">Rejoindre SC2 en trois étapes</h2>
     <p class="mt-3 max-w-[48ch] text-muted">
       L’adhésion est ouverte à tous les étudiants de l’école, quel que soit leur niveau. Le bureau
@@ -146,7 +153,7 @@
   </div>
   <ol class="grid gap-3">
     @for (step of steps; track step.title) {
-      <li class="card flex gap-4 p-5">
+      <li class="card card-hover flex gap-4 p-5">
         <span
           class="grid h-10 w-10 flex-none place-items-center rounded-full bg-night font-display font-bold text-green"
           aria-hidden="true"
@@ -163,10 +170,11 @@
 
 @if (page.data()?.news; as news) {
   <section class="wrap pt-16 md:pt-20">
+    <p class="eyebrow">Journal du club</p>
     <h2 class="mb-8 text-[31px] font-bold md:text-[39px]">Actualités du club</h2>
     <div class="grid gap-6 md:grid-cols-3">
       @for (article of news; track article.id) {
-        <article class="card overflow-hidden">
+        <article class="card card-hover overflow-hidden">
           <!-- En-tête façon terminal : l'actualité « s'ouvre » comme un journal du club. -->
           <div class="term" [class]="newsAccents[$index % 3]" aria-hidden="true">
             <div class="term-bar"><span></span><span></span><span></span></div>
@@ -192,7 +200,7 @@
 
 <section class="wrap pt-16 md:pt-20">
   <div
-    class="flex flex-wrap items-center justify-between gap-6 rounded-l bg-night px-7 py-9 text-[#F5F7F2] md:px-10"
+    class="cta-band cyber-grid flex flex-wrap items-center justify-between gap-6 rounded-l bg-night px-7 py-9 text-[#F5F7F2] md:px-10"
   >
     <div>
       <h2 class="text-[25px] font-bold md:text-[31px]">Une idée d’atelier ou de projet ?</h2>

@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 /** Logo SC2 Connect : un S dessiné par quatre nœuds reliés. `wordmark` affiche le nom à côté. */
 @Component({
   selector: 'app-logo',
-  styleUrl: './logo.component.css',
   template: `
     <span class="flex items-center gap-2.5 font-display text-[21px] font-extrabold tracking-tight">
       <svg

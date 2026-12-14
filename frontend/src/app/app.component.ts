@@ -5,7 +5,6 @@ import { ToastsComponent } from './components/toasts.component';
 /** Composant racine : la page courante et les notifications. */
 @Component({
   selector: 'app-root',
-  styleUrl: './app.component.css',
   imports: [RouterOutlet, ToastsComponent],
   template: `
     <router-outlet />

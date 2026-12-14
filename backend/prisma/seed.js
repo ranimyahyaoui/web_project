@@ -1,10 +1,9 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'node:url';
+import { ACADEMIC_YEAR, MEMBERSHIP_FEE } from '../lib/membership.js';
 import { prisma } from '../lib/prisma.js';
 
-export const ACADEMIC_YEAR = '2026-2027';
-export const MEMBERSHIP_FEE = 20;
 // Les membres du bureau sont les administrateurs du site (même mot de passe de démonstration).
 export const DEMO = {
   member: { email: 'yasmine.trabelsi@supcom.tn', password: 'membre123' },
@@ -52,19 +51,19 @@ const BOARD = [
   },
   {
     first: 'Hamza', last: 'Chaabani', team: 'Équipe technique', position: 'Chef de l’équipe technique',
-    description: 'Pilote l’équipe technique : workshops, bootcamps et CTF.',
+    description: 'Pilote l’équipe technique : ateliers, bootcamps et CTF.',
   },
   {
     first: 'Chayma', last: 'Azzabou', team: 'Équipe technique', position: 'Membre de l’équipe technique',
-    description: 'Prépare et anime les workshops et leurs labs pratiques.',
+    description: 'Prépare et anime les ateliers et leurs labs pratiques.',
   },
   {
     first: 'Ranim', last: 'Yahyaoui', team: 'Équipe technique', position: 'Membre de l’équipe technique',
-    description: 'Prépare et anime les workshops et leurs labs pratiques.',
+    description: 'Prépare et anime les ateliers et leurs labs pratiques.',
   },
   {
     first: 'Youssef', last: 'Kobbi', team: 'Équipe technique', position: 'Membre de l’équipe technique',
-    description: 'Prépare et anime les workshops et leurs labs pratiques.',
+    description: 'Prépare et anime les ateliers et leurs labs pratiques.',
   },
   {
     first: 'Youssef', last: 'Feki', team: 'Équipe communauté', position: 'Responsable design',
@@ -242,7 +241,7 @@ function getActivities(base) {
       pole: 'Communauté',
       taken: 60,
       capacity: 60,
-      title: 'CTF Weekend SC2',
+      title: 'Week-end CTF SC2',
       summary:
         'Deux jours de Capture The Flag par équipes, toutes catégories confondues.',
       description:
@@ -489,7 +488,7 @@ const AGENDAS = {
 /** Une ressource en ligne ; stage = before (prérequis), during (pendant), after (pour aller plus loin). */
 const link = (stage, title, url, note = '') => ({ stage, title, url, note });
 
-// Ressources des workshops, bootcamps et formations de démonstration.
+// Ressources des ateliers, bootcamps et formations de démonstration.
 const RESOURCES = {
   'intro-forensics': [
     link('before', 'OverTheWire : Bandit', 'https://overthewire.org/wargames/bandit/', 'Les premiers niveaux, pour être à l’aise avec le terminal Linux.'),

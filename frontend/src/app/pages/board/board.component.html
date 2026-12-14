@@ -16,7 +16,7 @@
         <h2 [id]="'team-' + $index" class="team-title">{{ team.name }}</h2>
         <ul class="board-grid mt-4 grid gap-5">
           @for (member of team.members; track member.id) {
-            <li class="card flex flex-col overflow-hidden p-2.5">
+            <li class="card card-hover flex flex-col overflow-hidden p-2.5">
               @if (member.photo) {
                 <img
                   class="member-photo"

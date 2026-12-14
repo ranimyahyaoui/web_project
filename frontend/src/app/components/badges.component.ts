@@ -10,7 +10,7 @@ interface BadgeStyle {
 }
 
 const TYPES: Record<ActivityType, BadgeStyle> = {
-  workshop: { label: 'Workshop', icon: 'wrench', className: 'b-workshop' },
+  workshop: { label: 'Atelier', icon: 'wrench', className: 'b-workshop' },
   bootcamp: { label: 'Bootcamp', icon: 'rocket', className: 'b-bootcamp' },
   formation: { label: 'Formation', icon: 'graduation-cap', className: 'b-formation' },
   evenement: { label: 'Événement', icon: 'sparkles', className: 'b-evenement' },
@@ -29,7 +29,7 @@ const RESERVATIONS: Record<RegistrationStatus, BadgeStyle> = {
 
 const TEMPLATE = `<span class="badge" [class]="style().className"><app-icon [name]="style().icon" [size]="14" />{{ prefix() }}{{ style().label }}</span>`;
 
-/** Type d'activité : workshop, formation ou événement. */
+/** Type d'activité : atelier, bootcamp, formation ou événement. */
 @Component({
   selector: 'app-type-badge',
   styleUrl: './badges.component.css',

@@ -1,5 +1,7 @@
 <div class="min-h-screen lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
-  <aside class="bg-night text-[#AFC0D6] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+  <aside
+    class="cyber-grid bg-night text-[#AFC0D6] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col"
+  >
     <div class="flex items-center justify-between gap-3 px-5 py-4 text-[#F5F7F2] lg:py-6">
       <a routerLink="/" aria-label="SC2 Connect, retour au site"
         ><app-logo [onNight]="true" [size]="34"
@@ -29,7 +31,10 @@
   </aside>
 
   <div class="min-w-0">
-    <header class="flex items-center justify-end gap-3 border-b border-line px-5 py-3 md:px-8">
+    <header
+      class="shell-header flex items-center justify-end gap-3 border-b border-line px-5 py-3 md:px-8"
+    >
+      <app-theme-toggle class="mr-auto" />
       <span class="badge b-neutral">{{ roleLabel() }}</span>
       @if (user(); as user) {
         <span

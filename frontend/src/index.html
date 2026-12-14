@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <title>SC2 Connect</title>
@@ -7,9 +7,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="SC2 Connect : workshops, formations et événements du club SC2 de SUP'COM. Réservez votre place et suivez la vie du club."
+      content="SC2 Connect : ateliers, formations et événements du club de cybersécurité SC2 de SUP'COM. Réservez votre place et suivez la vie du club."
     />
+    <meta name="theme-color" content="#050b18" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Applique le thème mémorisé avant le premier affichage (sombre par défaut).
+      try {
+        if (localStorage.getItem('sc2.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

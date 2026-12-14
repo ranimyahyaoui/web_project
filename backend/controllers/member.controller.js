@@ -1,10 +1,10 @@
 import { randomInt } from 'node:crypto';
 import { findActivity, toActivity } from '../lib/activities.js';
+import { ACADEMIC_YEAR } from '../lib/membership.js';
 import { prisma } from '../lib/prisma.js';
 import { publicUser } from '../middlewares/auth.middleware.js';
 
 const PREFIX = { workshop: 'WS', bootcamp: 'BC', formation: 'FO', evenement: 'EV' };
-const ACADEMIC_YEAR = '2026-2027';
 
 async function newCode(tx, type) {
   for (;;) {

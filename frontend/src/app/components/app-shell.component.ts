@@ -4,6 +4,7 @@ import { AuthService } from '../core/auth.service';
 import { initials } from '../core/format';
 import { IconComponent, IconName } from './icon.component';
 import { LogoComponent } from './logo.component';
+import { ThemeToggleComponent } from './theme-toggle.component';
 
 export interface ShellLink {
   fragment: string; // identifiant de la section de la page
@@ -18,7 +19,7 @@ export interface ShellLink {
 @Component({
   selector: 'app-shell',
   styleUrl: './app-shell.component.css',
-  imports: [RouterLink, IconComponent, LogoComponent],
+  imports: [RouterLink, IconComponent, LogoComponent, ThemeToggleComponent],
   templateUrl: './app-shell.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
