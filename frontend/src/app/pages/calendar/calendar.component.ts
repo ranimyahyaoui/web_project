@@ -69,7 +69,7 @@ export class CalendarComponent {
   protected readonly month = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   private readonly picked = signal<string | null>(null);
 
-  protected readonly types: ActivityType[] = ['workshop', 'formation', 'evenement'];
+  protected readonly types: ActivityType[] = ['workshop', 'bootcamp', 'formation', 'evenement'];
   protected readonly longDate = longDate;
 
   /** Toutes les dates du club : une entrée par séance pour les formations. */
@@ -83,7 +83,7 @@ export class CalendarComponent {
           date,
           activity,
           title: activity.sessions.length
-            ? `${shortTitle(activity.title)}, séance ${i + 1}`
+            ? `${shortTitle(activity.title)}, ${activity.type === 'formation' ? 'séance' : 'jour'} ${i + 1}`
             : activity.title,
           day: parsed.getDate(),
           month: parsed.toLocaleDateString('fr-FR', { month: 'short' }),

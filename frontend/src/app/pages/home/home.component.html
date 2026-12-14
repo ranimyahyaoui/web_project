@@ -167,7 +167,18 @@
     <div class="grid gap-6 md:grid-cols-3">
       @for (article of news; track article.id) {
         <article class="card overflow-hidden">
-          <div class="h-28" [class]="newsGradients[$index % 3]" aria-hidden="true"></div>
+          <!-- En-tête façon terminal : l'actualité « s'ouvre » comme un journal du club. -->
+          <div class="term" [class]="newsAccents[$index % 3]" aria-hidden="true">
+            <div class="term-bar"><span></span><span></span><span></span></div>
+            <p class="term-line">
+              <span class="term-prompt">sc2:~$</span> cat {{ article.date }}.log
+            </p>
+            <p class="term-line">
+              <span class="term-tag">[{{ article.tag.toLowerCase() }}]</span> chargé<span
+                class="term-cursor"
+              ></span>
+            </p>
+          </div>
           <div class="p-5">
             <p class="text-[13px] text-muted">{{ article.tag }} · {{ shortDate(article.date) }}</p>
             <h3 class="mt-2 text-xl font-bold">{{ article.title }}</h3>

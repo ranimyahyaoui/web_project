@@ -1,6 +1,10 @@
 :host {
   display: block;
 }
+/* La barre de navigation reste immobile pendant les changements de page. */
+header {
+  view-transition-name: site-header;
+}
 
 .wrap {
   margin-left: auto;

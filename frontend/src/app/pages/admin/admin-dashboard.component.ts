@@ -22,6 +22,7 @@ import { ErrorStateComponent, LoadingComponent } from '../../components/states.c
 
 const BAR: Record<ActivityType, string> = {
   workshop: 'bg-green',
+  bootcamp: 'bg-amber',
   formation: 'bg-blue',
   evenement: 'bg-violet',
 };

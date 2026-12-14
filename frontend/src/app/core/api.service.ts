@@ -80,18 +80,11 @@ export class ApiService {
   }
 
   // Membre
-  /** Sans place choisie, le serveur attribue la première place libre. */
-  reserve(slug: string, seat?: number | null): Observable<Message & { registration: Registration }> {
+  reserve(slug: string): Observable<Message & { registration: Registration }> {
     return this.http.post<Message & { registration: Registration }>(
       `${this.base}/activities/${slug}/reservations`,
-      seat ? { seat } : {},
+      {},
     );
-  }
-
-  changeSeat(registrationId: number, seat: number): Observable<Message> {
-    return this.http.patch<Message>(`${this.base}/me/reservations/${registrationId}/seat`, {
-      seat,
-    });
   }
 
   cancelReservation(id: number): Observable<Message> {

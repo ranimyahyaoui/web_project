@@ -1,6 +1,6 @@
 // Types des données échangées avec l'API.
 
-export type ActivityType = 'workshop' | 'formation' | 'evenement';
+export type ActivityType = 'workshop' | 'bootcamp' | 'formation' | 'evenement';
 /** open : places libres · full : complet · started : formation en cours · past : terminée */
 export type ActivityStatus = 'open' | 'full' | 'started' | 'past';
 export type PaymentStatus = 'PAID' | 'PENDING' | 'UNPAID';
@@ -24,6 +24,8 @@ export interface Activity {
   bring: string;
   outcomes: string[];
   sessions: string[];
+  agenda: AgendaItem[];
+  resources: Resource[];
   taken: number;
   remaining: number;
   status: ActivityStatus;
@@ -33,14 +35,29 @@ export interface Registration {
   id: number;
   code: string;
   status: RegistrationStatus;
-  /** Numéro de place (1 à capacity) ; null en liste d'attente. */
-  seat: number | null;
 }
 
 export interface ActivityDetail extends Activity {
-  /** Numéros des places déjà réservées. */
-  takenSeats: number[];
   myRegistration: Registration | null;
+}
+
+/** Un créneau du programme ; day = jour (bootcamp, événement) ou séance (formation), à partir de 1. */
+export interface AgendaItem {
+  day: number;
+  time: string; // "14h00"
+  title: string;
+  detail: string;
+}
+
+/** before : prérequis · during : pendant l'activité · after : pour aller plus loin */
+export type ResourceStage = 'before' | 'during' | 'after';
+
+/** Ressource en ligne d'une activité ; url vide pour un support distribué sur place. */
+export interface Resource {
+  stage: ResourceStage;
+  title: string;
+  url: string;
+  note: string;
 }
 
 /** Champs envoyés par le bureau pour créer ou modifier une activité. */
@@ -60,6 +77,8 @@ export interface ActivityInput {
   bring: string;
   outcomes: string[];
   sessions: string[];
+  agenda: AgendaItem[];
+  resources: Resource[];
 }
 
 export interface User {

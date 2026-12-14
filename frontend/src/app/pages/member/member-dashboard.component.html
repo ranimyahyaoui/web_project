@@ -82,9 +82,6 @@
             <div class="p-6">
               <p class="text-xs text-muted">Code à présenter à l’entrée</p>
               <p class="font-display text-xl font-bold tracking-wide">{{ next.code }}</p>
-              @if (next.seat) {
-                <p class="text-sm text-muted">Place n° {{ next.seat }}</p>
-              }
             </div>
           </section>
         } @else {
@@ -107,27 +104,70 @@
                 >
                 <p class="mt-0.5 text-sm text-muted">
                   {{ shortDate(reservation.activity.date) }}, {{ reservation.activity.startTime }} ·
-                  {{ reservation.activity.location }} · code {{ reservation.code
-                  }}{{ reservation.seat ? ' · place n° ' + reservation.seat : '' }}
+                  {{ reservation.activity.location }} · code {{ reservation.code }}
                 </p>
               </div>
               <div class="flex items-center gap-2">
                 <app-reservation-badge [status]="reservation.status" />
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm"
-                  (click)="cancel(reservation)"
-                  [disabled]="busyId() === reservation.id"
-                  [attr.aria-label]="'Annuler la réservation : ' + reservation.activity.title"
-                >
-                  Annuler
-                </button>
+                @if (reservation.activity.status === 'started') {
+                  <span class="text-sm text-muted">En cours</span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    (click)="cancel(reservation)"
+                    [disabled]="busyId() === reservation.id"
+                    [attr.aria-label]="'Annuler la réservation : ' + reservation.activity.title"
+                  >
+                    Annuler
+                  </button>
+                }
               </div>
             </li>
           } @empty {
             <li class="py-3 text-muted">Vous n’avez aucune réservation à venir.</li>
           }
         </ul>
+      </section>
+
+      <section id="archives" class="card p-6">
+        <h2 class="text-2xl font-bold">Archives</h2>
+        <p class="mt-1 text-muted">
+          @if (archive().length) {
+            {{ plural(archive().length, 'activité suivie', 'activités suivies') }} cette année. Leur
+            programme et leurs ressources restent disponibles.
+          } @else {
+            Les activités auxquelles vous avez participé apparaîtront ici.
+          }
+        </p>
+        @if (archive().length) {
+          <ul class="mt-4 divide-y divide-line">
+            @for (reservation of archive(); track reservation.id) {
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <app-type-badge [type]="reservation.activity.type" />
+                    <span class="text-sm text-muted">{{ reservation.activity.pole }}</span>
+                  </div>
+                  <a
+                    [routerLink]="['/activites', reservation.activity.slug]"
+                    class="mt-2 block font-semibold hover:underline"
+                    >{{ reservation.activity.title }}</a
+                  >
+                  <p class="mt-0.5 text-sm text-muted">
+                    {{ longDate(reservation.activity.date) }} · {{ reservation.activity.location }}
+                  </p>
+                </div>
+                <a
+                  [routerLink]="['/activites', reservation.activity.slug]"
+                  class="btn btn-ghost btn-sm"
+                  [attr.aria-label]="'Programme et ressources : ' + reservation.activity.title"
+                  ><app-icon name="book-open" [size]="16" />Programme et ressources</a
+                >
+              </li>
+            }
+          </ul>
+        }
       </section>
     </div>
   } @else {

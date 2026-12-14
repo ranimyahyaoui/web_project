@@ -233,6 +233,11 @@ function toRecord(body) {
     bring: body.bring,
     outcomes: JSON.stringify(body.outcomes),
     sessions: JSON.stringify(sessions),
+    agenda: JSON.stringify(
+      [...body.agenda].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)),
+    ),
+    // Les événements n'ont pas de ressources.
+    resources: JSON.stringify(body.type === 'evenement' ? [] : body.resources),
   };
 }
 
@@ -266,17 +271,14 @@ export const updateActivity = async (req, res, next) => {
     const data = toRecord(req.body);
 
     // La salle ne peut pas devenir plus petite que les places déjà réservées.
-    const highest = await prisma.registration.aggregate({
+    const minimum = await prisma.registration.count({
       where: { activityId: id, status: 'CONFIRMED' },
-      _max: { seat: true },
-      _count: true,
     });
-    const minimum = Math.max(highest._max.seat ?? 0, highest._count);
     if (data.capacity < minimum) {
       return res.status(400).json({
         error: 'Certains champs sont à corriger.',
         fields: {
-          capacity: `Des places sont réservées jusqu’au n° ${minimum} : la capacité doit être d’au moins ${minimum}.`,
+          capacity: `${minimum} places sont déjà réservées : la capacité doit être d’au moins ${minimum}.`,
         },
       });
     }
@@ -302,12 +304,10 @@ export const updateActivity = async (req, res, next) => {
 /** Confirme les personnes en attente tant qu'il reste des places libres. */
 async function promoteWaitlist(activityId, capacity) {
   await prisma.$transaction(async (tx) => {
-    const confirmed = await tx.registration.findMany({
+    const confirmed = await tx.registration.count({
       where: { activityId, status: 'CONFIRMED' },
-      select: { seat: true },
     });
-    const occupied = new Set(confirmed.map((row) => row.seat));
-    let free = capacity - confirmed.length;
+    const free = capacity - confirmed;
     if (free <= 0) return;
 
     const waiting = await tx.registration.findMany({
@@ -316,16 +316,10 @@ async function promoteWaitlist(activityId, capacity) {
       take: free,
       select: { id: true },
     });
-    let seat = 1;
-    for (const registration of waiting) {
-      while (occupied.has(seat)) seat += 1;
-      occupied.add(seat);
-      await tx.registration.update({
-        where: { id: registration.id },
-        data: { status: 'CONFIRMED', seat },
-      });
-      free -= 1;
-    }
+    await tx.registration.updateMany({
+      where: { id: { in: waiting.map((registration) => registration.id) } },
+      data: { status: 'CONFIRMED' },
+    });
   });
 }
 

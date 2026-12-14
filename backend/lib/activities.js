@@ -25,6 +25,8 @@ export function toActivity(activity) {
   return {
     ...details,
     outcomes: parseJsonList(activity.outcomes),
+    agenda: parseJsonList(activity.agenda),
+    resources: parseJsonList(activity.resources),
     sessions,
     taken,
     remaining,

@@ -8,12 +8,27 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { createFieldErrors } from '../../core/field-errors';
-import { POLES, TYPE_LABELS, fromTimeInput, toIso, toTimeInput } from '../../core/format';
-import { Activity, ActivityInput, ActivityType, ApiError } from '../../core/models';
+import {
+  PLACES_BY_TYPE,
+  POLES,
+  TYPE_LABELS,
+  fromTimeInput,
+  toIso,
+  toTimeInput,
+} from '../../core/format';
+import {
+  Activity,
+  ActivityInput,
+  ActivityType,
+  AgendaItem,
+  ApiError,
+  Resource,
+  ResourceStage,
+} from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../icon.component';
 import { FieldErrorComponent } from '../states.component';
@@ -26,8 +41,51 @@ const lines = (text: string) =>
     .filter(Boolean);
 
 /**
+ * Programme saisi une ligne par créneau : "14h00 | Titre | Détail facultatif".
+ * "J2 09h00 | …" (ou "S3 …" pour une séance) place le créneau sur un autre jour.
+ */
+const parseAgenda = (text: string): AgendaItem[] =>
+  lines(text).map((line) => {
+    const match = line.match(/^(?:[JS](\d+)\s+)?(\S+)\s*\|\s*([^|]*?)\s*(?:\|\s*(.*))?$/i);
+    if (!match) return { day: 1, time: line, title: '', detail: '' };
+    const [, day, time, title, detail] = match;
+    return { day: Number(day ?? 1), time, title, detail: detail?.trim() ?? '' };
+  });
+
+const formatAgenda = (agenda: AgendaItem[], type: ActivityType) => {
+  const prefix = type === 'formation' ? 'S' : 'J';
+  const multi = agenda.some((item) => item.day > 1);
+  return agenda
+    .map(
+      (item) =>
+        `${multi ? `${prefix}${item.day} ` : ''}${item.time} | ${item.title}` +
+        (item.detail ? ` | ${item.detail}` : ''),
+    )
+    .join('\n');
+};
+
+/** Ressources saisies une par ligne : "Titre | https://lien | note", le lien est facultatif. */
+const parseResources = (text: string, stage: ResourceStage): Resource[] =>
+  lines(text).map((line) => {
+    const [title = '', url = '', ...note] = line.split('|').map((part) => part.trim());
+    return { stage, title, url, note: note.join(' | ') };
+  });
+
+const formatResources = (resources: Resource[], stage: ResourceStage) =>
+  resources
+    .filter((resource) => resource.stage === stage)
+    .map((r) => [r.title, r.url, r.note].join(' | ').replace(/( \| )+$/, ''))
+    .join('\n');
+
+/** "2027-02-06" devient "2027-02-07". */
+const nextDay = (iso: string) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return toIso(new Date(year, month - 1, day + 1));
+};
+
+/**
  * Formulaire du bureau pour ajouter ou modifier une activité
- * (workshop, formation ou événement du calendrier).
+ * (workshop, bootcamp, formation ou événement du calendrier).
  *
  *   <app-activity-form [activity]="enCours" (saved)="recharger()" (closed)="fermer()" />
  */
@@ -65,7 +123,7 @@ export class ActivityFormComponent implements OnInit {
     date: toIso(new Date()),
     startTime: '14:00',
     endTime: '17:00',
-    location: '',
+    location: PLACES_BY_TYPE.workshop[0],
     capacity: 30,
     pole: POLES[0],
     level: 'Tous niveaux',
@@ -73,6 +131,11 @@ export class ActivityFormComponent implements OnInit {
     bring: '',
     outcomes: '',
     sessions: '',
+    agenda: '',
+    resourcesBefore: '',
+    resourcesDuring: '',
+    resourcesAfter: '',
+    twoDays: false,
   });
   protected readonly errors = createFieldErrors(this.form);
   private readonly selectedType = toSignal(this.form.controls.type.valueChanges, {
@@ -80,6 +143,29 @@ export class ActivityFormComponent implements OnInit {
   });
   /** Les séances ne concernent que les formations. */
   protected readonly isFormation = computed(() => this.selectedType() === 'formation');
+  /** Les événements n'ont pas de ressources. */
+  protected readonly hasResources = computed(() => this.selectedType() !== 'evenement');
+  protected readonly resourceFields = [
+    { control: 'resourcesBefore', label: 'Ressources avant : prérequis' },
+    { control: 'resourcesDuring', label: 'Ressources pendant l’activité' },
+    { control: 'resourcesAfter', label: 'Ressources après : pour aller plus loin' },
+  ] as const;
+  /** Lieux proposés pour le type choisi. */
+  protected readonly places = computed(() => PLACES_BY_TYPE[this.selectedType()]);
+  /** Un bootcamp ou un événement dure une journée, ou deux jours qui se suivent. */
+  protected readonly canSpanTwoDays = computed(() =>
+    ['bootcamp', 'evenement'].includes(this.selectedType()),
+  );
+
+  constructor() {
+    // Changer de type garde le lieu s'il reste permis, sinon propose le premier lieu possible.
+    this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe((type) => {
+      const location = this.form.controls.location;
+      if (!PLACES_BY_TYPE[type].includes(location.value)) {
+        location.setValue(PLACES_BY_TYPE[type][0]);
+      }
+    });
+  }
 
   ngOnInit(): void {
     const activity = this.activity();
@@ -99,7 +185,12 @@ export class ActivityFormComponent implements OnInit {
         duration: activity.duration,
         bring: activity.bring,
         outcomes: activity.outcomes.join('\n'),
-        sessions: activity.sessions.join('\n'),
+        sessions: activity.type === 'formation' ? activity.sessions.join('\n') : '',
+        agenda: formatAgenda(activity.agenda, activity.type),
+        resourcesBefore: formatResources(activity.resources, 'before'),
+        resourcesDuring: formatResources(activity.resources, 'during'),
+        resourcesAfter: formatResources(activity.resources, 'after'),
+        twoDays: activity.type !== 'formation' && activity.sessions.length === 2,
       });
     } else {
       this.form.patchValue({ type: this.type(), date: this.date() ?? toIso(new Date()) });
@@ -107,14 +198,29 @@ export class ActivityFormComponent implements OnInit {
   }
 
   protected submit(): void {
-    const value = this.form.getRawValue();
+    const { twoDays, resourcesBefore, resourcesDuring, resourcesAfter, ...value } =
+      this.form.getRawValue();
     const payload: ActivityInput = {
       ...value,
       capacity: Number(value.capacity),
       startTime: fromTimeInput(value.startTime),
       endTime: fromTimeInput(value.endTime),
       outcomes: lines(value.outcomes),
-      sessions: value.type === 'formation' ? lines(value.sessions) : [],
+      agenda: parseAgenda(value.agenda),
+      resources:
+        value.type === 'evenement'
+          ? []
+          : [
+              ...parseResources(resourcesBefore, 'before'),
+              ...parseResources(resourcesDuring, 'during'),
+              ...parseResources(resourcesAfter, 'after'),
+            ],
+      sessions:
+        value.type === 'formation'
+          ? lines(value.sessions)
+          : (value.type === 'bootcamp' || value.type === 'evenement') && twoDays
+            ? [value.date, nextDay(value.date)]
+            : [],
     };
     const current = this.activity();
     const request = current

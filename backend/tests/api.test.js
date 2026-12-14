@@ -45,11 +45,11 @@ async function login({ email, password }) {
 test('la liste des activités donne les places restantes', async () => {
   const { status, data } = await call('GET', '/activities');
   assert.equal(status, 200);
-  const git = data.find((a) => a.slug === 'git-github');
-  assert.equal(git.remaining, 12);
-  assert.equal(git.status, 'open');
-  assert.equal(data.find((a) => a.slug === 'hack-night').status, 'full');
-  assert.equal(data.find((a) => a.slug === 'react-a-z').status, 'started');
+  const forensics = data.find((a) => a.slug === 'intro-forensics');
+  assert.equal(forensics.remaining, 12);
+  assert.equal(forensics.status, 'open');
+  assert.equal(data.find((a) => a.slug === 'ctf-weekend').status, 'full');
+  assert.equal(data.find((a) => a.slug === 'formation-pentest-web').status, 'started');
 });
 
 test('les filtres par type, disponibilité et recherche fonctionnent', async () => {
@@ -59,10 +59,10 @@ test('les filtres par type, disponibilité et recherche fonctionnent', async () 
   );
   const open = (await call('GET', '/activities?available=1')).data;
   assert.ok(open.every((a) => a.status === 'open'));
-  const search = (await call('GET', '/activities?q=securite')).data;
+  const search = (await call('GET', '/activities?q=wireshark')).data;
   assert.deepEqual(
     search.map((a) => a.slug),
-    ['initiation-ctf'],
+    ['wireshark-analyse-reseau'],
   );
 });
 
@@ -76,26 +76,26 @@ test('un mauvais mot de passe est refusé', async () => {
 test('un visiteur ne peut pas réserver', async () => {
   const { status } = await call(
     'POST',
-    '/activities/initiation-ctf/reservations',
+    '/activities/intro-cryptographie/reservations',
   );
   assert.equal(status, 401);
 });
 
 test('un membre réserve une place, une seule fois, puis l’annule', async () => {
   const token = await login(DEMO.member);
-  const first = await call('POST', '/activities/initiation-ctf/reservations', {
+  const first = await call('POST', '/activities/intro-cryptographie/reservations', {
     token,
   });
   assert.equal(first.status, 201);
   assert.equal(first.data.registration.status, 'CONFIRMED');
   assert.match(first.data.registration.code, /^SC2-WS-\d{4}$/);
 
-  const second = await call('POST', '/activities/initiation-ctf/reservations', {
+  const second = await call('POST', '/activities/intro-cryptographie/reservations', {
     token,
   });
   assert.equal(second.status, 409);
 
-  const detail = await call('GET', '/activities/initiation-ctf', { token });
+  const detail = await call('GET', '/activities/intro-cryptographie', { token });
   assert.equal(detail.data.remaining, 8);
   assert.equal(detail.data.myRegistration.code, first.data.registration.code);
 
@@ -106,7 +106,7 @@ test('un membre réserve une place, une seule fois, puis l’annule', async () =
   );
   assert.equal(cancelled.status, 200);
   assert.equal(
-    (await call('GET', '/activities/initiation-ctf')).data.remaining,
+    (await call('GET', '/activities/intro-cryptographie')).data.remaining,
     9,
   );
 });
@@ -115,12 +115,12 @@ test('une activité complète place le membre en liste d’attente', async () =>
   const token = await login(DEMO.member);
   const { status, data } = await call(
     'POST',
-    '/activities/hack-night/reservations',
+    '/activities/ctf-weekend/reservations',
     { token },
   );
   assert.equal(status, 201);
   assert.equal(data.registration.status, 'WAITLIST');
-  assert.equal((await call('GET', '/activities/hack-night')).data.taken, 60);
+  assert.equal((await call('GET', '/activities/ctf-weekend')).data.taken, 60);
 });
 
 test('la demande d’adhésion est validée champ par champ', async () => {
@@ -151,7 +151,7 @@ test('adhésion : demande, connexion refusée, validation par le bureau, connexi
     email: 'salma.gharbi@supcom.tn',
     password: 'motdepasse1',
     level: '1re année Tronc commun',
-    poles: ['Cybersécurité'],
+    poles: ['Cryptographie'],
     motivation: '',
   };
   assert.equal(
@@ -232,78 +232,6 @@ test('le formulaire de contact refuse un message trop court', async () => {
   assert.equal(ok.status, 201);
 });
 
-test('le membre choisit sa place, ne peut pas prendre une place occupée, puis en change', async () => {
-  const token = await login(DEMO.member);
-  const before = (await call('GET', '/activities/initiation-ctf', { token }))
-    .data;
-  assert.equal(before.takenSeats.length, before.taken);
-
-  const occupied = before.takenSeats[0];
-  const refused = await call('POST', '/activities/initiation-ctf/reservations', {
-    token,
-    body: { seat: occupied },
-  });
-  assert.equal(refused.status, 409);
-
-  const tooFar = await call('POST', '/activities/initiation-ctf/reservations', {
-    token,
-    body: { seat: before.capacity + 1 },
-  });
-  assert.equal(tooFar.status, 400);
-
-  const free = Array.from({ length: before.capacity }, (_, i) => i + 1).filter(
-    (seat) => !before.takenSeats.includes(seat),
-  );
-  const booked = await call('POST', '/activities/initiation-ctf/reservations', {
-    token,
-    body: { seat: free[0] },
-  });
-  assert.equal(booked.status, 201);
-  assert.equal(booked.data.registration.seat, free[0]);
-
-  const detail = (await call('GET', '/activities/initiation-ctf', { token }))
-    .data;
-  assert.equal(detail.myRegistration.seat, free[0]);
-  assert.ok(detail.takenSeats.includes(free[0]));
-
-  const moveToTaken = await call(
-    'PATCH',
-    `/me/reservations/${booked.data.registration.id}/seat`,
-    { token, body: { seat: occupied } },
-  );
-  assert.equal(moveToTaken.status, 409);
-
-  const moved = await call(
-    'PATCH',
-    `/me/reservations/${booked.data.registration.id}/seat`,
-    { token, body: { seat: free[1] } },
-  );
-  assert.equal(moved.status, 200);
-  const afterMove = (await call('GET', '/activities/initiation-ctf', { token }))
-    .data;
-  assert.equal(afterMove.myRegistration.seat, free[1]);
-  assert.ok(!afterMove.takenSeats.includes(free[0]));
-
-  await call('DELETE', `/me/reservations/${booked.data.registration.id}`, {
-    token,
-  });
-});
-
-test('sans choix, la première place libre est attribuée', async () => {
-  const token = await login(DEMO.member);
-  const { takenSeats, capacity } = (
-    await call('GET', '/activities/initiation-ctf')
-  ).data;
-  const expected = Array.from({ length: capacity }, (_, i) => i + 1).find(
-    (seat) => !takenSeats.includes(seat),
-  );
-  const { data } = await call('POST', '/activities/initiation-ctf/reservations', {
-    token,
-  });
-  assert.equal(data.registration.seat, expected);
-  await call('DELETE', `/me/reservations/${data.registration.id}`, { token });
-});
-
 const newWorkshop = {
   type: 'workshop',
   title: 'Docker pour les débutants',
@@ -313,9 +241,9 @@ const newWorkshop = {
   date: '2027-03-13',
   startTime: '14h00',
   endTime: '17h00',
-  location: 'Salle B12, bâtiment B',
+  location: 'Salle B315',
   capacity: 2,
-  pole: 'Développement web',
+  pole: 'Web & pentest',
   level: 'Niveau débutant',
   duration: '3 heures',
   bring: 'Ordinateur portable',
@@ -363,7 +291,6 @@ test('le bureau ajoute un workshop, le modifie dans le calendrier puis le suppri
   const memberToken = await login(DEMO.member);
   await call('POST', `/activities/${slug}/reservations`, {
     token: memberToken,
-    body: { seat: 2 },
   });
   const others = await prisma.user.findMany({
     where: { membershipStatus: 'ACTIVE', role: 'MEMBER' },
@@ -380,7 +307,6 @@ test('le bureau ajoute un workshop, le modifie dans le calendrier puis le suppri
       activityId: id,
       code: 'SC2-WS-TEST1',
       status: 'CONFIRMED',
-      seat: 1,
     },
   });
   await prisma.registration.create({
@@ -417,7 +343,6 @@ test('le bureau ajoute un workshop, le modifie dans le calendrier puis le suppri
     where: { activityId: id, userId: second.id },
   });
   assert.equal(promoted.status, 'CONFIRMED');
-  assert.equal(promoted.seat, 3);
 
   const removed = await call('DELETE', `/admin/activities/${id}`, {
     token: adminToken,
@@ -437,6 +362,7 @@ test('une formation prend la date de sa première séance', async () => {
       ...newWorkshop,
       type: 'formation',
       title: 'Formation Docker',
+      location: 'Amphi Ibn Rochd',
       date: '2027-01-01',
       sessions: ['2027-04-14', '2027-04-07', '2027-04-21'],
     },
@@ -451,4 +377,170 @@ test('une formation prend la date de sa première séance', async () => {
   await call('DELETE', `/admin/activities/${data.activity.id}`, {
     token: adminToken,
   });
+});
+
+test('un bootcamp dure une journée ou deux jours consécutifs', async () => {
+  const adminToken = await login(DEMO.admin);
+  const bootcamp = { ...newWorkshop, type: 'bootcamp', title: 'Bootcamp OSINT', location: 'Amphi Ibn Rochd' };
+
+  const spread = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: { ...bootcamp, sessions: ['2027-05-08', '2027-05-15'] },
+  });
+  assert.equal(spread.status, 400);
+  assert.ok(spread.data.fields.sessions);
+
+  const weekend = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: { ...bootcamp, date: '2027-05-08', sessions: ['2027-05-09', '2027-05-08'] },
+  });
+  assert.equal(weekend.status, 201);
+  assert.equal(weekend.data.activity.date, '2027-05-08');
+
+  const member = await call(
+    'POST',
+    `/activities/${weekend.data.activity.slug}/reservations`,
+    { token: await login(DEMO.member) },
+  );
+  assert.match(member.data.registration.code, /^SC2-BC-\d{4}$/);
+
+  await call('DELETE', `/admin/activities/${weekend.data.activity.id}`, {
+    token: adminToken,
+  });
+});
+
+test('une formation compte au moins deux séances', async () => {
+  const { status, data } = await call('POST', '/admin/activities', {
+    token: await login(DEMO.admin),
+    body: {
+      ...newWorkshop,
+      type: 'formation',
+      location: 'Amphi Ibn Rochd',
+      sessions: ['2027-04-07'],
+    },
+  });
+  assert.equal(status, 400);
+  assert.ok(data.fields.sessions);
+});
+
+test('le programme d’une activité est enregistré dans l’ordre et vérifié', async () => {
+  const adminToken = await login(DEMO.admin);
+  const bootcamp = {
+    ...newWorkshop,
+    type: 'bootcamp',
+    title: 'Bootcamp forensics',
+    location: 'Amphi Ibn Rochd',
+    date: '2027-06-05',
+    sessions: ['2027-06-05', '2027-06-06'],
+  };
+
+  const wrongDay = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: { ...bootcamp, agenda: [{ day: 3, time: '09h00', title: 'Accueil' }] },
+  });
+  assert.equal(wrongDay.status, 400);
+  assert.ok(wrongDay.data.fields.agenda);
+
+  const created = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: {
+      ...bootcamp,
+      agenda: [
+        { day: 2, time: '09h00', title: 'Lab pratique' },
+        { day: 1, time: '14h00', title: 'Analyse de disque', detail: 'Image et métadonnées' },
+        { day: 1, time: '09h00', title: 'Accueil' },
+      ],
+    },
+  });
+  assert.equal(created.status, 201);
+  assert.deepEqual(
+    created.data.activity.agenda.map((item) => `${item.day} ${item.time}`),
+    ['1 09h00', '1 14h00', '2 09h00'],
+  );
+  assert.equal(created.data.activity.agenda[1].detail, 'Image et métadonnées');
+
+  await call('DELETE', `/admin/activities/${created.data.activity.id}`, {
+    token: adminToken,
+  });
+});
+
+test('les ressources sont vérifiées et réservées aux activités pédagogiques', async () => {
+  const adminToken = await login(DEMO.admin);
+  const resources = [
+    { stage: 'before', title: 'CryptoHack', url: 'https://cryptohack.org/' },
+    { stage: 'during', title: 'Support de l’atelier', note: 'Distribué sur place.' },
+  ];
+
+  const badLink = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: { ...newWorkshop, resources: [{ stage: 'after', title: 'Lien', url: 'cryptohack.org' }] },
+  });
+  assert.equal(badLink.status, 400);
+  assert.ok(badLink.data.fields.resources);
+
+  const workshop = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: { ...newWorkshop, title: 'Workshop avec ressources', resources },
+  });
+  assert.equal(workshop.status, 201);
+  assert.deepEqual(
+    workshop.data.activity.resources.map((r) => [r.stage, r.url]),
+    [
+      ['before', 'https://cryptohack.org/'],
+      ['during', ''],
+    ],
+  );
+
+  const event = await call('POST', '/admin/activities', {
+    token: adminToken,
+    body: {
+      ...newWorkshop,
+      type: 'evenement',
+      title: 'Soirée CTF',
+      location: 'Bibliothèque',
+      resources,
+    },
+  });
+  assert.equal(event.status, 201);
+  assert.deepEqual(event.data.activity.resources, []);
+
+  for (const created of [workshop, event]) {
+    await call('DELETE', `/admin/activities/${created.data.activity.id}`, {
+      token: adminToken,
+    });
+  }
+});
+
+test('les activités passées quittent le programme mais restent dans les archives du membre', async () => {
+  const pastSlugs = ['bootcamp-securite-linux', 'initiation-ctf', 'intro-osint'];
+  const listed = (await call('GET', '/activities')).data.map((a) => a.slug);
+  assert.ok(pastSlugs.every((slug) => !listed.includes(slug)));
+
+  const detail = await call('GET', '/activities/intro-osint');
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.status, 'past');
+
+  const { reservations } = (
+    await call('GET', '/me/dashboard', { token: await login(DEMO.member) })
+  ).data;
+  const attended = reservations
+    .filter((r) => r.activity.status === 'past' && r.status === 'CONFIRMED')
+    .map((r) => r.activity.slug)
+    .sort();
+  assert.deepEqual(attended, pastSlugs);
+
+  const refused = await call('POST', '/activities/intro-osint/reservations', {
+    token: await login(DEMO.member),
+  });
+  assert.equal(refused.status, 409);
+});
+
+test('une réservation ne s’annule plus une fois l’activité commencée ou terminée', async () => {
+  const token = await login(DEMO.member);
+  const { reservations } = (await call('GET', '/me/dashboard', { token })).data;
+  for (const slug of ['intro-osint', 'formation-pentest-web']) {
+    const reservation = reservations.find((r) => r.activity.slug === slug);
+    const { status } = await call('DELETE', `/me/reservations/${reservation.id}`, { token });
+    assert.equal(status, 409);
+  }
 });
