@@ -1,0 +1,82 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid gap-4 md:grid-cols-2">
+  <div class="flex items-center justify-between gap-3 md:col-span-2">
+    <h3 class="text-xl font-bold">
+      {{ editing() ? 'Modifier l’actualité' : 'Nouvelle actualité' }}
+    </h3>
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm"
+      (click)="closed.emit()"
+      aria-label="Fermer le formulaire"
+    >
+      <app-icon name="x" />
+    </button>
+  </div>
+
+  <div class="md:col-span-2">
+    <label for="news-title" class="field-label">Titre</label>
+    <input
+      id="news-title"
+      class="field-input"
+      formControlName="title"
+      placeholder="Deux équipes SC2 dans le top 10 d’un CTF national"
+      [attr.aria-invalid]="errors.of('title') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('title')" />
+  </div>
+
+  <div>
+    <label for="news-tag" class="field-label">Catégorie</label>
+    <input
+      id="news-tag"
+      class="field-input"
+      formControlName="tag"
+      list="news-tags"
+      [attr.aria-invalid]="errors.of('tag') ? 'true' : null"
+    />
+    <datalist id="news-tags">
+      @for (tag of tags; track tag) {
+        <option [value]="tag"></option>
+      }
+    </datalist>
+    <app-field-error [message]="errors.of('tag')" />
+  </div>
+  <div>
+    <label for="news-date" class="field-label">Date</label>
+    <input
+      id="news-date"
+      type="date"
+      class="field-input"
+      formControlName="date"
+      [attr.aria-invalid]="errors.of('date') ? 'true' : null"
+    />
+    <app-field-error [message]="errors.of('date')" />
+  </div>
+
+  <div class="md:col-span-2">
+    <label for="news-excerpt" class="field-label">Résumé (une ou deux phrases)</label>
+    <textarea
+      id="news-excerpt"
+      rows="3"
+      class="field-input"
+      formControlName="excerpt"
+      maxlength="240"
+      [attr.aria-invalid]="errors.of('excerpt') ? 'true' : null"
+    ></textarea>
+    <app-field-error [message]="errors.of('excerpt')" />
+  </div>
+
+  <div class="flex flex-wrap gap-2 md:col-span-2">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      <app-icon name="check" />
+      {{
+        saving()
+          ? 'Enregistrement…'
+          : editing()
+            ? 'Enregistrer les modifications'
+            : 'Publier sur l’accueil'
+      }}
+    </button>
+    <button type="button" class="btn btn-ghost" (click)="closed.emit()">Annuler</button>
+  </div>
+</form>

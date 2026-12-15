@@ -12,6 +12,7 @@ import {
   ContactForm,
   Dashboard,
   News,
+  NewsInput,
   PaymentStatus,
   Registration,
   Stats,
@@ -137,5 +138,17 @@ export class ApiService {
 
   deleteMessage(id: number): Observable<Message> {
     return this.http.delete<Message>(`${this.base}/admin/messages/${id}`);
+  }
+
+  createNews(news: NewsInput): Observable<Message & { news: News }> {
+    return this.http.post<Message & { news: News }>(`${this.base}/admin/news`, news);
+  }
+
+  updateNews(id: number, news: NewsInput): Observable<Message & { news: News }> {
+    return this.http.put<Message & { news: News }>(`${this.base}/admin/news/${id}`, news);
+  }
+
+  deleteNews(id: number): Observable<Message> {
+    return this.http.delete<Message>(`${this.base}/admin/news/${id}`);
   }
 }

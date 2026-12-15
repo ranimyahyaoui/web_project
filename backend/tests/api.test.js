@@ -632,3 +632,52 @@ test('le bureau lit les messages de contact, les marque comme traités puis les 
   const again = await call('DELETE', `/admin/messages/${received.id}`, { token: admin });
   assert.equal(again.status, 404);
 });
+
+test('le bureau publie, modifie puis supprime une actualité de l’accueil', async () => {
+  const admin = await login(DEMO.admin);
+  const article = {
+    title: 'Résultats du CTF de décembre',
+    excerpt: 'Les trois équipes du club finissent dans le top 20 national.',
+    tag: 'Compétition',
+    date: '2099-01-01',
+  };
+
+  // Un visiteur ou un membre ne peut pas publier.
+  assert.equal((await call('POST', '/admin/news', { body: article })).status, 401);
+  const member = await login(DEMO.member);
+  assert.equal((await call('POST', '/admin/news', { token: member, body: article })).status, 403);
+
+  const invalid = await call('POST', '/admin/news', {
+    token: admin,
+    body: { title: 'CTF', excerpt: 'Court', tag: '', date: '01/01/2099' },
+  });
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(Object.keys(invalid.data.fields).sort(), ['date', 'excerpt', 'tag', 'title']);
+
+  const created = await call('POST', '/admin/news', { token: admin, body: article });
+  assert.equal(created.status, 201);
+  const { id } = created.data.news;
+
+  // La plus récente apparaît en tête de l'accueil, qui en montre trois au plus.
+  let home = (await call('GET', '/home')).data;
+  assert.equal(home.news[0].id, id);
+  assert.ok(home.news.length <= 3);
+  const overview = (await call('GET', '/admin/overview', { token: admin })).data;
+  assert.ok(overview.news.some((news) => news.id === id));
+
+  const updated = await call('PUT', `/admin/news/${id}`, {
+    token: admin,
+    body: { ...article, title: 'Résultats du CTF : deux podiums' },
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.news.title, 'Résultats du CTF : deux podiums');
+
+  assert.equal((await call('DELETE', `/admin/news/${id}`, { token: admin })).status, 200);
+  assert.equal((await call('DELETE', `/admin/news/${id}`, { token: admin })).status, 404);
+  assert.equal(
+    (await call('PUT', `/admin/news/${id}`, { token: admin, body: article })).status,
+    404,
+  );
+  home = (await call('GET', '/home')).data;
+  assert.ok(!home.news.some((news) => news.id === id));
+});

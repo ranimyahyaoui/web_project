@@ -221,7 +221,7 @@ lit ou modifie les données avec Prisma.
 | POST | `/api/activities/:slug/reservations` | Réserver (membre) |
 | DELETE | `/api/me/reservations/:id` | Annuler (membre) |
 | GET | `/api/me/dashboard` | Espace membre |
-| GET | `/api/admin/overview` | Tableau de bord admin (dont les messages de contact) |
+| GET | `/api/admin/overview` | Tableau de bord admin (dont les messages de contact et les actualités) |
 | PATCH | `/api/admin/adhesions/:id` | Valider/refuser une adhésion |
 | PATCH | `/api/admin/payments/:userId` | Modifier une cotisation |
 | POST | `/api/admin/activities` | Ajouter une activité |
@@ -229,6 +229,9 @@ lit ou modifie les données avec Prisma.
 | DELETE | `/api/admin/activities/:id` | Supprimer une activité |
 | PATCH | `/api/admin/messages/:id` | Marquer un message de contact comme traité ou à traiter |
 | DELETE | `/api/admin/messages/:id` | Supprimer un message de contact |
+| POST | `/api/admin/news` | Publier une actualité sur l'accueil |
+| PUT | `/api/admin/news/:id` | Modifier une actualité |
+| DELETE | `/api/admin/news/:id` | Supprimer une actualité |
 
 ## Erreurs fréquentes
 

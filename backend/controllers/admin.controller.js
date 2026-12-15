@@ -15,7 +15,7 @@ function calculateFillRate(activities) {
 
 export const overview = async (_req, res, next) => {
   try {
-    const [students, requests, allActivities, messages, unhandledMessages] = await Promise.all([
+    const [students, requests, allActivities, messages, unhandledMessages, news] = await Promise.all([
       // Les membres du bureau ne paient pas de cotisation : seuls les membres sont suivis ici.
       prisma.user.findMany({
         where: { membershipStatus: 'ACTIVE', role: 'MEMBER' },
@@ -56,6 +56,8 @@ export const overview = async (_req, res, next) => {
         take: 200,
       }),
       prisma.contactMessage.count({ where: { handled: false } }),
+      // Actualités de la page d'accueil, les plus récentes en tête.
+      prisma.news.findMany({ orderBy: [{ date: 'desc' }, { id: 'desc' }] }),
     ]);
 
     const normalizedStudents = students.map(({ payments, ...student }) => ({
@@ -88,6 +90,7 @@ export const overview = async (_req, res, next) => {
         unhandledMessages,
       },
       messages,
+      news,
       students: normalizedStudents,
       requests,
       activities: upcoming.map(
@@ -378,6 +381,42 @@ export const deleteMessage = async (req, res, next) => {
     });
     if (count === 0) return res.status(404).json({ error: 'Message introuvable.' });
     return res.json({ message: 'Message supprimé.' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Actualités de la page d'accueil.
+
+export const createNews = async (req, res, next) => {
+  try {
+    const news = await prisma.news.create({ data: req.body });
+    return res.status(201).json({ message: 'Actualité publiée.', news });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateNews = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const { count } = await prisma.news.updateMany({ where: { id }, data: req.body });
+    if (count === 0) return res.status(404).json({ error: 'Actualité introuvable.' });
+    const news = await prisma.news.findUnique({ where: { id } });
+    return res.json({ message: 'Actualité modifiée.', news });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteNews = async (req, res, next) => {
+  try {
+    const { count } = await prisma.news.deleteMany({
+      where: { id: Number(req.params.id) },
+    });
+    if (count === 0) return res.status(404).json({ error: 'Actualité introuvable.' });
+    return res.json({ message: 'Actualité supprimée.' });
   } catch (error) {
     return next(error);
   }

@@ -114,6 +114,16 @@ const paymentSchema = z.object({
   status: z.enum(['PAID', 'PENDING', 'UNPAID']),
 });
 const messageSchema = z.object({ handled: z.boolean() });
+const newsSchema = z.object({
+  title: z.string().trim().min(5, 'Indiquez un titre (5 caractères au moins).').max(120),
+  excerpt: z
+    .string()
+    .trim()
+    .min(10, 'Résumez l’actualité en une phrase (10 caractères au moins).')
+    .max(240, '240 caractères au plus.'),
+  tag: z.string().trim().min(2, 'Choisissez une catégorie.').max(30, '30 caractères au plus.'),
+  date: isoDate,
+});
 
 router.use(requireAdmin);
 router.get('/overview', adminController.overview);
@@ -138,5 +148,9 @@ router.delete('/activities/:id', adminController.deleteActivity);
 
 router.patch('/messages/:id', validate(messageSchema), adminController.setMessageHandled);
 router.delete('/messages/:id', adminController.deleteMessage);
+
+router.post('/news', validate(newsSchema), adminController.createNews);
+router.put('/news/:id', validate(newsSchema), adminController.updateNews);
+router.delete('/news/:id', adminController.deleteNews);
 
 export default router;

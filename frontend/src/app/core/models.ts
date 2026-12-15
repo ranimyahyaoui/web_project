@@ -135,6 +135,9 @@ export interface News {
   date: string;
 }
 
+/** Données du formulaire d'actualité de l'administrateur. */
+export type NewsInput = Omit<News, 'id'>;
+
 export interface Student {
   id: number;
   firstName: string;
@@ -181,6 +184,7 @@ export interface AdminOverview {
   students: Student[];
   requests: AdhesionRequest[];
   messages: ContactMessage[];
+  news: News[];
   activities: Pick<
     Activity,
     'id' | 'slug' | 'title' | 'type' | 'date' | 'startTime' | 'taken' | 'capacity'

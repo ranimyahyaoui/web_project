@@ -11,12 +11,14 @@ import {
   AdminOverview,
   ApiError,
   ContactMessage,
+  News,
   PaymentStatus,
   Student,
 } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { AppShellComponent, ShellLink } from '../../components/app-shell.component';
 import { ActivityFormComponent } from '../../components/activity-form/activity-form.component';
+import { NewsFormComponent } from '../../components/news-form/news-form.component';
 import { PaymentBadgeComponent, TypeBadgeComponent } from '../../components/badges.component';
 import { IconComponent, IconName } from '../../components/icon.component';
 import { ErrorStateComponent, LoadingComponent } from '../../components/states.component';
@@ -37,6 +39,7 @@ const BAR: Record<ActivityType, string> = {
     RouterLink,
     AppShellComponent,
     ActivityFormComponent,
+    NewsFormComponent,
     TypeBadgeComponent,
     IconComponent,
     PaymentBadgeComponent,
@@ -55,6 +58,7 @@ export class AdminDashboardComponent {
     { fragment: 'etudiants', label: 'Étudiants et paiements', icon: 'users' },
     { fragment: 'adhesions', label: 'Adhésions', icon: 'user-plus' },
     { fragment: 'messages', label: 'Messages', icon: 'message-square' },
+    { fragment: 'actualites', label: 'Actualités', icon: 'megaphone' },
     { fragment: 'activites', label: 'Activités', icon: 'calendar' },
     { fragment: 'reservations', label: 'Réservations', icon: 'ticket' },
   ];
@@ -81,6 +85,15 @@ export class AdminDashboardComponent {
     const form = this.activityForm();
     return form === 'new' ? null : form;
   });
+
+  /** Formulaire d'actualité : fermé, création ('new') ou modification d'une actualité. */
+  protected readonly newsForm = signal<News | 'new' | null>(null);
+  protected readonly editedNews = computed(() => {
+    const form = this.newsForm();
+    return form === 'new' ? null : form;
+  });
+  /** Nombre d'actualités affichées sur l'accueil (les plus récentes). */
+  protected readonly newsOnHome = 3;
 
   protected readonly overview = createLoader(() => this.api.adminOverview());
   protected readonly paymentFilter = signal<PaymentStatus | ''>('');
@@ -192,6 +205,16 @@ export class AdminDashboardComponent {
   protected deleteMessage(message: ContactMessage): void {
     if (!confirm(`Supprimer le message de ${message.name} ?`)) return;
     this.run(this.api.deleteMessage(message.id));
+  }
+
+  protected deleteNews(news: News): void {
+    if (!confirm(`Supprimer l’actualité « ${news.title} » ?`)) return;
+    this.run(this.api.deleteNews(news.id));
+  }
+
+  protected newsSaved(): void {
+    this.newsForm.set(null);
+    this.overview.load();
   }
 
   protected activitySaved(): void {

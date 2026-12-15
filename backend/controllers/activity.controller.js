@@ -20,7 +20,8 @@ export const home = async (_req, res, next) => {
       prisma.user.count({ where: { membershipStatus: 'ACTIVE' } }),
       prisma.activity.count(),
       listActivities(),
-      prisma.news.findMany({ orderBy: { date: 'desc' } }),
+      // L'accueil n'affiche que les trois actualités les plus récentes.
+      prisma.news.findMany({ orderBy: [{ date: 'desc' }, { id: 'desc' }], take: 3 }),
     ]);
     return res.json({
       activities: activities.filter((activity) => activity.status !== 'past'),
