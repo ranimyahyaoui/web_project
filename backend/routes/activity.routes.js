@@ -9,12 +9,21 @@ const publicCache = (_req, res, next) => {
   next();
 };
 
+/**
+ * Accueil et actualités : le navigateur redemande toujours la page, mais reçoit un simple 304
+ * (ETag) si rien n'a changé. Une actualité publiée par le bureau apparaît donc aussitôt.
+ */
+const revalidate = (_req, res, next) => {
+  res.set('Cache-Control', 'no-cache');
+  next();
+};
+
 router.get('/health', (_req, res) => res.json({ ok: true }));
-router.get('/home', publicCache, activityController.home);
+router.get('/home', revalidate, activityController.home);
 router.get('/stats', publicCache, activityController.stats);
 router.get('/activities', publicCache, activityController.list);
 router.get('/activities/:slug', activityController.detail);
 router.get('/board', publicCache, activityController.board);
-router.get('/news', publicCache, activityController.news);
+router.get('/news', revalidate, activityController.news);
 
 export default router;
